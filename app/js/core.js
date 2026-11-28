@@ -6,7 +6,7 @@
    anything reads storage, on every start. It goes through every key in storage (so prefixes built at run time, like
    aud_custom_perm_ and cat_from_, move too): each old X is copied byte for byte to looscid_X when looscid_X is empty,
    then the old key is removed, but only once looscid_X holds a value. So it's safe to run again, and a key an older
-   copy of the app wrote later still moves. One exception: the old nostr_sk always wins, because older builds had
+   copy of the app wrote later still moves. Existing looscid_ values always win, including the secret key. Older builds had
    already moved looscid_nostr_sk into it. Same for this tab's sessionStorage. looscid_migrated_v1 records when it
    first ran. The Soundpacks database in IndexedDB moves the same way (lcPackMigrate). */
 const LC_OLD_PREFIX = "dbm_";
@@ -20,7 +20,7 @@ function lcRenameOld(store) {
     old.forEach(function (k) {
       try {
         const nk = lcNewKey(k), v = store.getItem(k);
-        if (v !== null && (store.getItem(nk) === null || k === LC_OLD_PREFIX + "nostr_sk")) store.setItem(nk, v);
+        if (v !== null && store.getItem(nk) === null) store.setItem(nk, v);
         if (v === null || store.getItem(nk) !== null) store.removeItem(k); // only once the looscid_ key holds it
         moved++;
       } catch (e) {}
