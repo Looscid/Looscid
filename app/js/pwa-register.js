@@ -1,8 +1,89 @@
 (() => {
-  if (!('serviceWorker' in navigator)) return;
-  const script = document.currentScript;
-  const workerUrl = new URL('../sw.js', script.src);
-  navigator.serviceWorker.register(workerUrl).catch((error) => {
-    console.error('Looscid service worker registration failed:', error);
-  });
-})();
+    if (!('serviceWorker' in navigator)) return;
+    const script = document.currentScript;
+    const workerUrl = new URL('../sw.js', script.src);
+    const updateVersion = '7.54-pwa2';
+    const appliedKey = 'looscid:update-applied';
+    const installingKey = 'looscid:update-installing';
+
+   function whenBody(callback) {
+         if (document.body) callback();
+         else document.addEventListener('DOMContentLoaded', callback, { once: true });
+   }
+
+   function showWhatsNew() {
+         const dialog = document.createElement('dialog');
+         dialog.setAttribute('aria-labelledby', 'looscid-whats-new-title');
+         const heading = document.createElement('h2');
+         heading.id = 'looscid-whats-new-title';
+         heading.textContent = "What's new in Looscid";
+         const version = document.createElement('p');
+         version.textContent = 'Version ' + updateVersion;
+         const list = document.createElement('ul');
+         [
+                 'The app shell is cached for offline recovery.',
+                 'Ready app updates can now be installed from an in-app notice.',
+               ].forEach((text) => {
+                       const item = document.createElement('li');
+                       item.textContent = text;
+                       list.append(item);
+                     });
+         const close = document.createElement('button');
+         close.type = 'button';
+         close.textContent = 'Close';
+         close.addEventListener('click', () => dialog.close());
+         dialog.append(heading, version, list, close);
+         document.body.append(dialog);
+         if (typeof dialog.showModal === 'function') dialog.showModal();
+         else dialog.setAttribute('open', '');
+   }
+
+   function showUpdateReady(registration) {
+         if (!registration.waiting || !navigator.serviceWorker.controller) return;
+         whenBody(() => {
+                 if (document.getElementById('looscid-update-ready')) return;
+                 const notice = document.createElement('section');
+                 notice.id = 'looscid-update-ready';
+                 notice.setAttribute('role', 'status');
+                 notice.setAttribute('aria-live', 'polite');
+                 const message = document.createElement('p');
+                 message.textContent = 'A Looscid update is ready to install.';
+                 const install = document.createElement('button');
+                 install.type = 'button';
+                 install.textContent = 'Install';
+                 install.addEventListener('click', () => {
+                           const waiting = registration.waiting;
+                           if (!waiting) return;
+                           sessionStorage.setItem(installingKey, updateVersion);
+                           waiting.postMessage('LOOSCID_SKIP_WAITING');
+                         });
+                 notice.append(message, install);
+                 document.body.prepend(notice);
+               });
+   }
+
+   navigator.serviceWorker.addEventListener('controllerchange', () => {
+         if (sessionStorage.getItem(installingKey) !== updateVersion) return;
+         sessionStorage.removeItem(installingKey);
+         localStorage.setItem(appliedKey, updateVersion);
+         window.location.reload();
+       });
+
+   if (localStorage.getItem(appliedKey) === updateVersion) {
+         localStorage.removeItem(appliedKey);
+         whenBody(showWhatsNew);
+   }
+
+   navigator.serviceWorker.register(workerUrl).then((registration) => {
+         showUpdateReady(registration);
+         registration.addEventListener('updatefound', () => {
+                 const installing = registration.installing;
+                 if (!installing) return;
+                 installing.addEventListener('statechange', () => {
+                           if (installing.state === 'installed') showUpdateReady(registration);
+                         });
+               });
+       }).catch((error) => {
+         console.error('Looscid service worker registration failed:', error);
+       });
+  })();
