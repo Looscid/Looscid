@@ -1,14 +1,14 @@
 {
   "app": "Looscid",
   "branch": "main",
-  "version": "2026.139.57",
-  "build": 196,
+  "version": "2026.139.58",
+  "build": 197,
   "features": 139,
-  "fixes": 57,
+  "fixes": 58,
   "builds_without_fixes": 139,
-  "released": "2026-11-16T00:29:31Z",
+  "released": "2026-11-29T23:19:00Z",
   "title": "Round 7.52",
   "codename": "Welcome Mat",
-  "notes": "I moved follows to Rem, added Dream controls and updated the Help Center.",
-  "label": "Welcome Mat: Looscid 2026.139.57 (196)"
+  "notes": "Accessibility names were cleaned up and versioned assets gained Subresource Integrity.",
+  "label": "Welcome Mat: Looscid 2026.139.58 (197)"
 }
