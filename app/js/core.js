@@ -9752,7 +9752,7 @@ useEffect(() => {
       React.createElement('span', {"aria-hidden":"true"}, "Inbox"));
     const go = t.custom ? function () { headingFocusNext.current = !sel; goRoot("feed"); if (Looscid.LC_FEED !== t.id) lcSetFeed(t.id, true); }
       : function () { headingFocusNext.current = page !== t.id || tbCustomOn; if (t.id === "feed" && tbCustomOn) lcSetFeed("for you", true); goRoot(t.id); };
-    return React.createElement('button', { key: t.id, className: "nb" + (sel ? " on" : "") + (t.custom ? " nb-custom" : ""), onClick: go, role: "tab", "aria-selected": sel, "aria-current": sel ? "page" : undefined, "aria-label": t.l, "aria-controls": "main-content", "aria-setsize": tbVis.length + 1, "aria-posinset": i + 1, tabIndex: ti },
+    return React.createElement('button', { key: t.id, className: "nb" + (sel ? " on" : "") + (t.custom ? " nb-custom" : ""), onClick: go, role: "tab", "aria-selected": sel, "aria-current": sel ? "page" : undefined, "aria-label": String(t.l||"").replace(/[\uE000-\uF8FF]/g, "").trim(), "aria-controls": "main-content", "aria-setsize": tbVis.length + 1, "aria-posinset": i + 1, tabIndex: ti },
       t.custom ? React.createElement('span', {"aria-hidden":"true", className:"nb-cust-ic"}, t.pin && t.pin.kind === "tag" ? "#" : t.pin && t.pin.kind === "person" ? "@" : t.pin && t.pin.kind === "list" ? "\u2630" : "\u2605") : React.createElement('div', {"aria-hidden":"true", className:"nb-check"}),
       React.createElement('span', {"aria-hidden":"true", className: t.custom ? "nb-cust-l" : undefined}, t.l));
   };
