@@ -228,7 +228,7 @@ canvas;</textarea>
 
         function displayError(error) {
             output.className = 'output-container error';
-            output.innerHTML = `<pre>Error: ${error}</pre>`;
+            output.replaceChildren(Object.assign(document.createElement('pre'), { textContent: `Error: ${error}` }));
         }
 
         function displayResult(result) {
