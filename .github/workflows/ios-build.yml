@@ -1,0 +1,51 @@
+name: iOS build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [beta]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-build.yml'
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build app for iOS simulator
+        run: |
+          xcodebuild build \
+            -project Looscid.xcodeproj \
+            -scheme Looscid \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Test LooscidCore
+        run: |
+          xcodebuild test \
+            -project Looscid.xcodeproj \
+            -scheme Looscid \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Upload simulator build
+        run: |
+          xcodebuild build \
+            -project Looscid.xcodeproj \
+            -scheme Looscid \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+          cd build/Build/Products/Debug-iphonesimulator
+          zip -r ../../../../Looscid-simulator.zip Looscid.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Looscid-simulator
+          path: ios/Looscid-simulator.zip
