@@ -18,7 +18,7 @@ on:
         default: "Looscid"
         type: string
       run_tests:
-        description: "Also run the unit tests on Limrun (lim xcode run)"
+        description: "Also build the unit test bundle on Limrun (lim xcode run)"
         required: false
         default: false
         type: boolean
@@ -89,10 +89,10 @@ jobs:
       - name: Run the unit tests on Limrun
         if: ${{ inputs.run_tests == true || inputs.run_tests == 'true' }}
         run: |
-          # Generate the project with XcodeGen, pick the first available iPhone simulator
-          # by UDID, then run the tests on that simulator. The sandbox destination list
-          # has no named iPhone, so a fixed name such as "iPhone 16" does not match.
-          lim xcode run ios -- bash -c "set -o pipefail; xcodegen generate --spec project.yml || exit 1; UDID=\$(xcrun simctl list devices available | grep 'iPhone' | grep -m1 -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}'); if [ -z \"\$UDID\" ]; then echo 'No available iPhone simulator was found in the Limrun sandbox.'; xcrun simctl list devices available; exit 1; fi; echo \"Using simulator \$UDID\"; xcodebuild test -project Looscid.xcodeproj -scheme '${SCHEME}' -destination \"id=\$UDID\" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO"
+          # The Limrun sandbox cannot run simulators (simctl is blocked), so this step
+          # compiles the unit test bundle with build-for-testing for the generic iOS
+          # Simulator destination. It does not execute the tests.
+          lim xcode run ios -- bash -c "set -eo pipefail; echo 'Generating the Xcode project with XcodeGen'; xcodegen generate --spec project.yml || { echo 'XcodeGen failed.'; exit 1; }; echo 'Building the unit test bundle for generic iOS Simulator'; xcodebuild build-for-testing -project Looscid.xcodeproj -scheme '${SCHEME}' -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO || { echo 'build-for-testing failed.'; exit 1; }; echo 'Unit test bundle built successfully.'"
 
       - name: Write a summary
         if: always()
