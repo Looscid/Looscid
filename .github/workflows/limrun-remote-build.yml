@@ -1,0 +1,98 @@
+name: Limrun remote build test
+
+# Manual test of Limrun remote build execution (Bazel build plane).
+# Runs only when started by hand from the Actions tab. It does not run on push or pull request,
+# so it never uses Limrun build time by accident.
+# Needs the LIM_API_KEY repository secret. The Bazel steps skip cleanly until the repo has a
+# MODULE.bazel at its root, which Looscid does not have yet.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Bazel target to build with the limrun config, for example //app:ios (required when a Bazel workspace exists)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limrun-remote-build
+  cancel-in-progress: false
+
+jobs:
+  remote-build:
+    name: Build on Limrun (manual test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LIM_VERSION: "0.72.1"
+      LIM_API_KEY: ${{ secrets.LIM_API_KEY }}
+      BUILD_TARGET: ${{ inputs.target }}
+    steps:
+      - name: Check that the Limrun API key secret is set
+        run: |
+          if [ -z "${LIM_API_KEY}" ]; then
+            echo "The LIM_API_KEY secret is not set."
+            echo "Add it under Settings, then Secrets and variables, then Actions, and run this workflow again."
+            exit 1
+          fi
+          echo "LIM_API_KEY is set."
+
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the lim CLI from npm
+        run: |
+          npm install --global "lim@${LIM_VERSION}"
+          lim version
+          command -v lim-bazel-credentials
+
+      - name: Check for a Bazel workspace
+        id: workspace
+        run: |
+          if [ -f MODULE.bazel ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+            echo "Found MODULE.bazel at the repository root."
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "No MODULE.bazel at the repository root. The Bazel steps will be skipped."
+          fi
+
+      - name: Install Bazelisk
+        if: steps.workspace.outputs.present == 'true'
+        run: |
+          npm install --global @bazel/bazelisk
+          bazel version
+
+      - name: Set up the Limrun workspace
+        if: steps.workspace.outputs.present == 'true'
+        run: lim bazel setup --yes
+
+      - name: Build the target on Limrun
+        if: steps.workspace.outputs.present == 'true'
+        run: |
+          if [ -z "${BUILD_TARGET}" ]; then
+            echo "No target was entered. Run the workflow again and enter a Bazel target."
+            exit 1
+          fi
+          bazel build --config=limrun "${BUILD_TARGET}"
+
+      - name: Write a summary
+        if: always()
+        run: |
+          {
+            echo "## Limrun remote build test"
+            echo ""
+            echo "- lim CLI version: ${LIM_VERSION}"
+            echo "- Bazel workspace found: ${{ steps.workspace.outputs.present }}"
+            echo "- Target: ${BUILD_TARGET:-none entered}"
+            echo "- Job result: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
