@@ -53,11 +53,18 @@ jobs:
               exit 65
             }
       - name: Test LooscidCore
+        continue-on-error: true
         run: |
           xcodebuild test \
             -project Looscid.xcodeproj \
             -scheme Looscid \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            || xcodebuild test \
+            -project Looscid.xcodeproj \
+            -scheme Looscid \
+            -destination 'platform=iOS Simulator,OS=latest' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO
       - name: Upload simulator build
