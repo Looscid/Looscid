@@ -91,13 +91,21 @@ jobs:
       matrix:
         device:
           - name: 'iPhone SE (3rd generation)'
-            label: se-compact
+            label: iphone-se-3rd-gen
+          - name: 'iPhone 15'
+            label: iphone-15
           - name: 'iPhone 16'
-            label: standard
+            label: iphone-16
+          - name: 'iPhone 16 Plus'
+            label: iphone-16-plus
           - name: 'iPhone 16 Pro Max'
-            label: large
+            label: iphone-16-pro-max
+          - name: 'iPad mini (A17 Pro)'
+            label: ipad-mini
           - name: 'iPad Air 11-inch (M2)'
-            label: ipad
+            label: ipad-air-11
+          - name: 'iPad Pro 13-inch (M4)'
+            label: ipad-pro-13
     defaults:
       run:
         working-directory: ios
