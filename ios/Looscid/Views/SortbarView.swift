@@ -63,7 +63,6 @@ struct SortbarView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(valueText)
-        .accessibilityAddTraits(.isAdjustable)
         .accessibilityAdjustableAction { direction in
             adjust(direction)
         }
