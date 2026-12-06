@@ -25,7 +25,9 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
-        run: xcodegen generate
+        run: |
+          xcodegen generate
+          ls -la Looscid.xcodeproj
       - name: Resolve Swift packages
         run: |
           xcodebuild -resolvePackageDependencies \
@@ -42,12 +44,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             build 2>&1 | tee build.log || {
-              echo "### Build Failure Summary" >> $GITHUB_STEP_SUMMARY
+              echo "### Build Failure Summary (Last 80 lines)" >> $GITHUB_STEP_SUMMARY
               echo '```' >> $GITHUB_STEP_SUMMARY
-              grep -E "(error:|fatal error:|FAILED)" build.log | head -n 30 >> $GITHUB_STEP_SUMMARY || true
+              tail -n 80 build.log >> $GITHUB_STEP_SUMMARY
               echo '```' >> $GITHUB_STEP_SUMMARY
-              echo "--- TOP ERRORS ---"
-              grep -E "(error:|fatal error:|FAILED)" build.log | head -n 30 || true
+              echo "--- TAIL 80 LINES ---"
+              tail -n 80 build.log
               exit 65
             }
       - name: Test LooscidCore
