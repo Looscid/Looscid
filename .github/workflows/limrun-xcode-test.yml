@@ -1,0 +1,90 @@
+name: Limrun Xcode test
+
+# Manual test of Path B: remote iOS build with lim xcode.
+# Runs only when started by hand. It never runs on push or pull request.
+# Needs the LIM_API_KEY repository secret.
+
+on:
+  workflow_dispatch:
+    inputs:
+      scheme:
+        description: "Xcode scheme to build"
+        required: false
+        default: "Looscid"
+        type: string
+      run_tests:
+        description: "Also run the unit tests on Limrun (lim xcode run)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: limrun-xcode-test
+  cancel-in-progress: false
+
+jobs:
+  xcode-build:
+    name: Build iOS app on Limrun (manual test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LIM_VERSION: "0.72.1"
+      LIM_API_KEY: ${{ secrets.LIM_API_KEY }}
+      SCHEME: ${{ inputs.scheme }}
+      RUN_TESTS: ${{ inputs.run_tests }}
+    steps:
+      - name: Check that the Limrun API key secret is set
+        run: |
+          if [ -z "${LIM_API_KEY}" ]; then
+            echo "The LIM_API_KEY secret is not set."
+            exit 1
+          fi
+          echo "LIM_API_KEY is set."
+
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the lim CLI from npm
+        run: |
+          npm install --global "lim@${LIM_VERSION}"
+          lim version
+
+      - name: Build the app on Limrun
+        id: build
+        run: |
+          lim xcode build ios \
+            --scheme "${SCHEME}" \
+            --xcodegen-spec project.yml \
+            --xcodegen-project ios \
+            --configuration Debug \
+            --sdk iphonesimulator \
+            2>&1 | tee build.log
+
+      - name: Run the unit tests on Limrun
+        if: inputs.run_tests == true
+        run: |
+          lim xcode run ios -- xcodebuild test \
+            -project Looscid.xcodeproj \
+            -scheme "${SCHEME}" \
+            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+      - name: Write a summary
+        if: always()
+        run: |
+          {
+            echo "## Limrun Xcode test"
+            echo ""
+            echo "- lim CLI version: ${LIM_VERSION}"
+            echo "- Scheme: ${SCHEME}"
+            echo "- Build step: ${{ steps.build.outcome }}"
+            echo "- Tests requested: ${RUN_TESTS}"
+          } >> "$GITHUB_STEP_SUMMARY"
