@@ -33,18 +33,31 @@ jobs:
             -scheme Looscid
       - name: Build app for iOS simulator
         run: |
-          xcodebuild build \
+          set -o pipefail
+          xcodebuild \
             -project Looscid.xcodeproj \
             -scheme Looscid \
             -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+            -configuration Debug \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build.log || {
+              echo "### Build Failure Summary" >> $GITHUB_STEP_SUMMARY
+              echo '```' >> $GITHUB_STEP_SUMMARY
+              grep -E "(error:|fatal error:|FAILED)" build.log | head -n 30 >> $GITHUB_STEP_SUMMARY || true
+              echo '```' >> $GITHUB_STEP_SUMMARY
+              echo "--- TOP ERRORS ---"
+              grep -E "(error:|fatal error:|FAILED)" build.log | head -n 30 || true
+              exit 65
+            }
       - name: Test LooscidCore
         run: |
           xcodebuild test \
             -project Looscid.xcodeproj \
             -scheme Looscid \
             -destination 'platform=iOS Simulator,name=iPhone 16' \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
       - name: Upload simulator build
         run: |
           xcodebuild build \
@@ -53,7 +66,8 @@ jobs:
             -sdk iphonesimulator \
             -configuration Debug \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
           cd build/Build/Products/Debug-iphonesimulator
           zip -r ../../../../Looscid-simulator.zip Looscid.app
       - uses: actions/upload-artifact@v4
