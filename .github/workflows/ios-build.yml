@@ -100,6 +100,14 @@ jobs:
             label: iphone-16-plus
           - name: 'iPhone 16 Pro Max'
             label: iphone-16-pro-max
+          - name: 'iPhone 17'
+            label: iphone-17
+          - name: 'iPhone 17 Pro'
+            label: iphone-17-pro
+          - name: 'iPhone 17 Pro Max'
+            label: iphone-17-pro-max
+          - name: 'iPhone Air'
+            label: iphone-air
           - name: 'iPad mini (A17 Pro)'
             label: ipad-mini
           - name: 'iPad Air 11-inch (M2)'
