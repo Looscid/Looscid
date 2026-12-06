@@ -1,5 +1,5 @@
 import XCTest
-@testable import LooscidCore
+@testable import Looscid
 
 final class BackupManagerTests: XCTestCase {
     func testParsesPlaintextWithMarker() throws {
