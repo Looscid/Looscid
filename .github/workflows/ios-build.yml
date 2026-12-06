@@ -92,8 +92,6 @@ jobs:
         device:
           - name: 'iPhone SE (3rd generation)'
             label: iphone-se-3rd-gen
-          - name: 'iPhone 15'
-            label: iphone-15
           - name: 'iPhone 16'
             label: iphone-16
           - name: 'iPhone 16 Plus'
