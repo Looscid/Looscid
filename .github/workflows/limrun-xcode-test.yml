@@ -7,6 +7,11 @@ name: Limrun Xcode test
 on:
   workflow_dispatch:
     inputs:
+      branch:
+        description: "Branch to check out and build"
+        required: false
+        default: "beta"
+        type: string
       scheme:
         description: "Xcode scheme to build"
         required: false
@@ -33,6 +38,7 @@ jobs:
     env:
       LIM_VERSION: "0.72.1"
       LIM_API_KEY: ${{ secrets.LIM_API_KEY }}
+      BRANCH: ${{ inputs.branch || 'beta' }}
       SCHEME: ${{ inputs.scheme }}
       RUN_TESTS: ${{ inputs.run_tests }}
     steps:
@@ -46,6 +52,16 @@ jobs:
 
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch || 'beta' }}
+
+      - name: Check that ios/project.yml exists
+        run: |
+          if [ ! -f ios/project.yml ]; then
+            echo "ios/project.yml was not found on branch ${BRANCH}. The build cannot run."
+            exit 1
+          fi
+          echo "Found ios/project.yml on branch ${BRANCH}."
 
       - name: Set up Node.js 20
         uses: actions/setup-node@v4
@@ -86,6 +102,7 @@ jobs:
             echo "## Limrun Xcode test"
             echo ""
             echo "- lim CLI version: ${LIM_VERSION}"
+            echo "- Branch: ${BRANCH}"
             echo "- Scheme: ${SCHEME}"
             echo "- Build step: ${{ steps.build.outcome }}"
             echo "- Tests requested: ${RUN_TESTS}"
