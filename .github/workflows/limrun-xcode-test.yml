@@ -89,11 +89,9 @@ jobs:
       - name: Run the unit tests on Limrun
         if: ${{ inputs.run_tests == true || inputs.run_tests == 'true' }}
         run: |
-          lim xcode run ios -- xcodebuild test \
-            -project Looscid.xcodeproj \
-            -scheme "${SCHEME}" \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          # Run inside the ios/ folder of the synced project, where project.yml lives.
+          # XcodeGen generates Looscid.xcodeproj there, then xcodebuild test uses it.
+          lim xcode run ios -- bash -c "xcodegen generate --spec project.yml && xcodebuild test -project Looscid.xcodeproj -scheme '${SCHEME}' -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO"
 
       - name: Write a summary
         if: always()
