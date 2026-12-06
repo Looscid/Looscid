@@ -83,3 +83,51 @@ jobs:
         with:
           name: Looscid-simulator
           path: ios/Looscid-simulator.zip
+
+  device-matrix:
+    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        device:
+          - name: 'iPhone SE (3rd generation)'
+            label: se-compact
+          - name: 'iPhone 16'
+            label: standard
+          - name: 'iPhone 16 Pro Max'
+            label: large
+          - name: 'iPad Air 11-inch (M2)'
+            label: ipad
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest installed Xcode
+        run: |
+          XCODE_APP=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: List available simulators
+        run: xcrun simctl list devices available | grep -E "iPhone|iPad" || true
+      - name: Test on ${{ matrix.device.label }} (${{ matrix.device.name }})
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project Looscid.xcodeproj \
+            -scheme Looscid \
+            -destination "platform=iOS Simulator,OS=latest,name=${{ matrix.device.name }}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            | tee device-test.log
+      - name: Summarize failures
+        if: failure()
+        run: |
+          echo "### ${{ matrix.device.label }}: ${{ matrix.device.name }} failed" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          grep -E "(error:|failed|FAILED)" device-test.log | tail -n 40 >> $GITHUB_STEP_SUMMARY || true
+          echo '```' >> $GITHUB_STEP_SUMMARY
