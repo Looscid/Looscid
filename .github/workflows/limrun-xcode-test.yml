@@ -59,7 +59,9 @@ jobs:
 
       - name: Build the app on Limrun
         id: build
+        shell: bash
         run: |
+          set -o pipefail
           lim xcode build ios \
             --scheme "${SCHEME}" \
             --xcodegen-spec project.yml \
@@ -69,7 +71,7 @@ jobs:
             2>&1 | tee build.log
 
       - name: Run the unit tests on Limrun
-        if: inputs.run_tests == true
+        if: ${{ inputs.run_tests == true || inputs.run_tests == 'true' }}
         run: |
           lim xcode run ios -- xcodebuild test \
             -project Looscid.xcodeproj \
