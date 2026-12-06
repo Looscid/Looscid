@@ -89,9 +89,10 @@ jobs:
       - name: Run the unit tests on Limrun
         if: ${{ inputs.run_tests == true || inputs.run_tests == 'true' }}
         run: |
-          # Run inside the ios/ folder of the synced project, where project.yml lives.
-          # XcodeGen generates Looscid.xcodeproj there, then xcodebuild test uses it.
-          lim xcode run ios -- bash -c "xcodegen generate --spec project.yml && xcodebuild test -project Looscid.xcodeproj -scheme '${SCHEME}' -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO"
+          # Generate the project with XcodeGen, pick the first available iPhone simulator
+          # by UDID, then run the tests on that simulator. The sandbox destination list
+          # has no named iPhone, so a fixed name such as "iPhone 16" does not match.
+          lim xcode run ios -- bash -c "set -o pipefail; xcodegen generate --spec project.yml || exit 1; UDID=\$(xcrun simctl list devices available | grep 'iPhone' | grep -m1 -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}'); if [ -z \"\$UDID\" ]; then echo 'No available iPhone simulator was found in the Limrun sandbox.'; xcrun simctl list devices available; exit 1; fi; echo \"Using simulator \$UDID\"; xcodebuild test -project Looscid.xcodeproj -scheme '${SCHEME}' -destination \"id=\$UDID\" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO"
 
       - name: Write a summary
         if: always()
