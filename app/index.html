@@ -44,7 +44,9 @@
   if (framed) { window.LOOSCID_FRAMED = true; document.documentElement.setAttribute("data-lc-framed", ""); }
 })();
 </script>
-<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; default-src 'self'; script-src 'self' 'sha256-cPXplTAx7lqw+U1sDy5Mzw0VCLG2PsaP6P7bfybrX4I='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' https: wss:; frame-src 'self' blob: https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/>
+<meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests; default-src 'self'; script-src 'self' https://telegram.org 'sha256-cPXplTAx7lqw+U1sDy5Mzw0VCLG2PsaP6P7bfybrX4I='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; media-src 'self' https:; connect-src 'self' https: wss:; frame-src 'self' blob: https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"/>
+<!-- Telegram Mini App: the official Web App SDK. Loaded before js/telegram.js so window.Telegram.WebApp exists when it runs. Outside Telegram it is harmless. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <!-- Security pass 5/6: no inline script except the one above (allowed by its hash); the rest are files. -->
 <script src="js/boot.js"></script>
 <meta http-equiv="X-Content-Type-Options" content="nosniff"/>
