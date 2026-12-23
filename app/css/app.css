@@ -26,7 +26,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(prefers-captions:enabled){.dc-body,.cm-body{font-size:17px!important;line-height:1.8!important}}
 /* High-contrast text adjustments */
 @media(prefers-contrast:more){.tx2-text,.dc-body,.cm-body,.cpv,.ntm,.snav-sub{color:var(--tx)!important}}
-.app{max-width:430px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
 @media(min-width:640px){.app{max-width:600px;font-size:15px}}
 @media(min-width:1024px){.app{max-width:480px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
