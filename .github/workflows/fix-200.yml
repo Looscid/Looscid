@@ -27,13 +27,13 @@ jobs:
           node --check app/js/feed.js
           node --check app/js/core.js
           node .github/scripts/sync-release.mjs
-          node -e "const fs=require('fs'),c=require('crypto');for(const [f,n] of [['app/js/feed.js','feed'],['app/js/core.js','core']]){const h='sha384-'+c.createHash('sha384').update(fs.readFileSync(f)).digest('base64');const s=fs.readFileSync('app/index.html','utf8');const m=s.match(new RegExp('js/'+n+'\\.js\\?v=[^"]*" integrity="([^"]*)"'));if(!m||m[1]!==h){throw new Error(n+' SRI mismatch: index='+(m&&m[1])+' file='+h);}console.log(n+' SRI ok '+h);}"
+          node .github/scripts/verify-sri.mjs
 
-      - name: Remove this one-shot workflow and script, commit and push
+      - name: Remove this one-shot workflow and scripts, commit and push
         run: |
           git config user.name "Carter"
           git config user.email "2three1y@gmail.com"
-          git rm -f .github/workflows/fix-200.yml .github/scripts/fix-200.mjs
+          git rm -f .github/workflows/fix-200.yml .github/scripts/fix-200.mjs .github/scripts/verify-sri.mjs
           git add -A app
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 1; fi
           git commit -m "Build 200: Show friends under Following, sync release and SRI"
