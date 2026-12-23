@@ -150,10 +150,21 @@ jobs:
           EOF
           node /tmp/apply-commit1.mjs
 
-      - name: Syntax check core.js and more.js
+      - name: Apply feed.js patch (feed-patch.diff)
+        run: |
+          if git apply --check -R feed-patch.diff 2>/dev/null; then
+            echo 'feed.js patch already applied, skipping'
+          else
+            git apply --check feed-patch.diff
+            git apply feed-patch.diff
+            echo 'Applied feed-patch.diff to app/js/feed.js'
+          fi
+
+      - name: Syntax check core.js, more.js and feed.js
         run: |
           node --check app/js/core.js
           node --check app/js/more.js
+          node --check app/js/feed.js
 
       - name: Delete requested branches
         if: ${{ inputs.branch-cleanup != '' }}
