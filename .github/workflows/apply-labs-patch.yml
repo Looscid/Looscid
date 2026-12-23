@@ -149,5 +149,6 @@ jobs:
             echo "No changes to commit"
           else
             git commit -m "feat(labs): Commandbar visibility gate in Labs (default off); sync SRI [skip ci]"
+            git pull --rebase origin labs-commandbar
             git push origin labs-commandbar
           fi
