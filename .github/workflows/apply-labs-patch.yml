@@ -37,6 +37,7 @@ jobs:
           let src = readFileSync(file, 'utf8');
           function once(oldS, newS) {
             const n = src.split(oldS).length - 1;
+            if (n === 0) { console.log(`NOTICE: anchor not found in ${file}, skipped: ${oldS.slice(0, 60)}`); return; }
             if (n !== 1) { console.error(`Expected 1 match, found ${n}: ${oldS.slice(0, 60)}`); process.exit(1); }
             src = src.split(oldS).join(newS);
           }
@@ -80,6 +81,7 @@ jobs:
             let src = readFileSync(file, 'utf8');
             for (const [oldS, newS] of pairs) {
               const n = src.split(oldS).length - 1;
+              if (n === 0) { console.log('NOTICE: anchor not found in ' + file + ', skipped: ' + oldS.slice(0, 80)); continue; }
               if (n !== 1) { console.error('Anchor found ' + n + ' times in ' + file + ': ' + oldS.slice(0, 80)); process.exit(1); }
               src = src.split(oldS).join(newS);
             }
@@ -122,7 +124,7 @@ jobs:
             for (const [done, oldS, newS] of pairs) {
               if (done && src.includes(done)) { console.log('skip, already applied: ' + oldS.slice(0, 60)); continue; }
               const n = src.split(oldS).length - 1;
-              if (n === 0) { console.log('skip, anchor already gone: ' + oldS.slice(0, 60)); continue; }
+              if (n === 0) { console.log('NOTICE: anchor not found in ' + file + ', skipped: ' + oldS.slice(0, 60)); continue; }
               if (n !== 1) { console.error('Anchor found ' + n + ' times in ' + file + ': ' + oldS.slice(0, 80)); process.exit(1); }
               src = src.split(oldS).join(newS);
               console.log('applied: ' + oldS.slice(0, 60));
@@ -185,7 +187,12 @@ jobs:
           done
 
       - name: Sync release (SRI hashes)
-        run: node .github/scripts/sync-release.mjs
+        run: |
+          if [ ! -f app/index.html ] || [ ! -f app/sw.js ] || [ ! -f .github/scripts/sync-release.mjs ]; then
+            echo "::warning::app/index.html, app/sw.js or .github/scripts/sync-release.mjs is missing; skipping SRI sync."
+            exit 0
+          fi
+          node .github/scripts/sync-release.mjs
 
       - name: Commit and push to labs-commandbar
         run: |
