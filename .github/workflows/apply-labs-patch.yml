@@ -69,7 +69,7 @@ jobs:
           writeFileSync(file, src);
           console.log('Applied registry patch to ' + file);
           EOF
-          node /tmp/apply-registry.mjs
+          if grep -q 'Command audit (Dec 23 2026)' app/js/core.js; then echo 'registry patch already applied, skipping'; else node /tmp/apply-registry.mjs; fi
 
       - name: Apply Commandbar visibility gate (Phase 1)
         run: |
@@ -111,7 +111,44 @@ jobs:
              'lh(LcCmdBarLabsSwitch, null),' + NL + '      lh(\'h2\', { className: "slbl", id: "lc-soon-h" }, "Coming soon"),'],
           ]);
           EOF
-          node /tmp/apply-gate.mjs
+          if grep -q 'LcCmdBarLabsSwitch' app/js/more.js; then echo 'gate patch already applied, skipping'; else node /tmp/apply-gate.mjs; fi
+
+      - name: Apply Commit 1 (Settings Help rows, More pruning, Reports rename), idempotent
+        run: |
+          cat > /tmp/apply-commit1.mjs <<'EOF'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          function patch(file, pairs) {
+            let src = readFileSync(file, 'utf8');
+            for (const [done, oldS, newS] of pairs) {
+              if (done && src.includes(done)) { console.log('skip, already applied: ' + oldS.slice(0, 60)); continue; }
+              const n = src.split(oldS).length - 1;
+              if (n === 0) { console.log('skip, anchor already gone: ' + oldS.slice(0, 60)); continue; }
+              if (n !== 1) { console.error('Anchor found ' + n + ' times in ' + file + ': ' + oldS.slice(0, 80)); process.exit(1); }
+              src = src.split(oldS).join(newS);
+              console.log('applied: ' + oldS.slice(0, 60));
+            }
+            writeFileSync(file, src);
+          }
+          patch('app/js/core.js', [
+            [ 'id:"help-cherry"',
+              `{ id:"helpcenter", grp:"help", icon:"Help", label:"Help Center", sub:"Guides and answers", action(){onClose();navigate("helpcenter");} },`,
+              `{ id:"helpcenter", grp:"help", icon:"Help", label:"Help Center", sub:"Guides and answers", action(){onClose();navigate("helpcenter");} },\n      { id:"help-cherry", grp:"help", icon:"Cherry", label:"Cherry", sub:"Looscid's own AI, in Customization", action(){onClose();navigate("cherry");} },\n      { id:"help-circles", grp:"help", icon:"Help", label:"Circles", sub:"The Circles you own and are in", action(){onClose();navigate("groups");} },\n      { id:"help-reports", grp:"help", icon:"Help", label:"Reports", sub:"Report a Dream, a person, a Circle or child safety, and see ur reports", action(){onClose();navigate("report_center");} },\n      { id:"help-commandbar", grp:"help", icon:"Commands", label:"Commandbar", sub:"Run commands and see their output", action(){onClose();setTimeout(function(){if(Looscid.LC_OPEN_CMD)Looscid.LC_OPEN_CMD();},60);} },` ],
+            [ null, 'label:"Report Center", sub:"Report a Dream', 'label:"Reports", sub:"Report a Dream' ],
+            [ null, 'reportcenter: { label: "Report Center", page: "report_center" },', 'reportcenter: { label: "Reports", page: "report_center" },' ],
+            [ null, 'Report it in the Report Center:', 'Report it in Reports:' ],
+            [ null, 'open Profile, More, Report Center, and pick', 'open Profile, More, Reports, and pick' ],
+          ]);
+          patch('app/js/more.js', [
+            [ null, '{ id: "cherry", name: "Cherry", a: function () { navigate("cherry"); } }, // Cherry off: opens Settings, Cherry, and says so', '' ],
+            [ null, '{ id: "circles", name: "Circles", a: function () { navigate("groups"); } },', '' ],
+            [ null, '{ id: "create", name: "Create", a: function () { navigate("more_create"); } },', '' ],
+            [ null, '{ id: "cmdbar", name: "Commandbar", a: function () { setTimeout(function () { if (Looscid.LC_OPEN_CMD) Looscid.LC_OPEN_CMD(); }, 60); } },', '' ],
+            [ null, '{ id: "help", name: "Help", a: function () { navigate("helpcenter"); } },', '' ],
+            [ null, '{ id: "reportcenter", name: "Report Center", a: function () { navigate("report_center"); } },', '' ],
+          ]);
+          console.log('Commit 1 patch step done');
+          EOF
+          node /tmp/apply-commit1.mjs
 
       - name: Syntax check core.js and more.js
         run: |
@@ -148,7 +185,7 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "feat(labs): Commandbar visibility gate in Labs (default off); sync SRI [skip ci]"
+            git commit -m "feat(labs): Settings Help rows, More pruning, Reports rename; sync SRI [skip ci]"
             git pull --rebase origin labs-commandbar
             git push origin labs-commandbar
           fi
