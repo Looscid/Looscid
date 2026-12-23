@@ -4,10 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       branch-cleanup:
-        type: string
+        description: 'Branch cleanup'
         required: false
-        default: ""
-        description: "Comma-separated list of branches to delete"
+  push:
+    branches:
+      - labs-commandbar
 
 permissions:
   contents: write
