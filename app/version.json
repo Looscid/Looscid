@@ -1,14 +1,14 @@
 {
   "app": "Looscid",
   "branch": "main",
-  "version": "2026.139.57",
-  "build": 196,
+  "version": "2026.139.59",
+  "build": 198,
   "features": 139,
   "fixes": 57,
   "builds_without_fixes": 139,
-  "released": "2026-11-16T00:29:31Z",
-  "title": "Round 7.51",
-  "codename": "Welcome Mat",
+  "released": "2026-12-23T01:54:49Z",
+  "title": "Round 7.54",
+  "codename": "First Light",
   "notes": "I moved follows to Rem, added Dream controls and updated the Help Center.",
-  "label": "Welcome Mat: Looscid 2026.139.57 (196)"
+  "label": "First Light: Looscid 2026.139.59 (198)"
 }
