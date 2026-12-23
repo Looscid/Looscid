@@ -198,7 +198,7 @@ function FeedTabs() {
     else if (e.key === "Home") { e.preventDefault(); go(0, true); }
     else if (e.key === "End") { e.preventDefault(); go(LC_FEEDS.length - 1, true); }
   };
-  if (mode === "menu") return lh(React.Fragment, null, lh(FeedMenuButton, { feed: feed }), feed === "following" ? lh(ShowFriendsBox, null) : null);
+  if (mode === "menu") return lh(React.Fragment, null, lh(FeedMenuButton, { feed: feed }));
   // Tabs mode: the tablist is the one feed control. Round 7.16 (#216): Swipe mode is gone (Tabs and Pop-up button cover
   // it); a saved Swipe choice reads as Tabs (lcFeedMode).
   const strip = lh('div', { className: "ftabs lc-feedtabs", role: "tablist", "aria-label": "Feeds", id: "feed-tablist", onKeyDown: onKey },
@@ -207,9 +207,7 @@ function FeedTabs() {
       return lh('button', { key: f.id, id: tabId(f.id), type: "button", className: "ftab" + (on ? " on" : ""), role: "tab", "aria-selected": on, "aria-setsize": LC_FEEDS.length, "aria-posinset": i + 1, tabIndex: on ? 0 : -1, "aria-controls": "feed-list", onClick: function () { go(i, false); } },
         f.label); // build 149: no "1/7" position in the name. Round 7.12: aria-setsize/aria-posinset carry it instead.
     }));
-  return lh(React.Fragment, null,
-    strip,
-    feed === "following" ? lh(ShowFriendsBox, null) : null);
+  return strip;
 }
 // Pop-up button mode ("Dropdown Mode"): one "Feed: Home" button. Round 7.36 (Carter, Oct 26 2026): it is a collapsible now
 // (aria-expanded, never inside a heading) that shows the feeds as real radio buttons, built exactly like Privacy's audience
@@ -438,7 +436,7 @@ function FeedControls({ tab, cherryCtx, dreams, pubState }) {
   };
   // Nov 8 2026: For You offers the topic picker (it lives in Settings, Customizability, Feeds). A real link to that screen.
   if (tab === "for you") return lh('div', { className: "lc-feed-ctl" }, lh(FyTopicsLine, null), sortPick("for you"));
-  if (tab === "following") return lh('div', { className: "lc-feed-ctl" }, sortPick("following"));
+  if (tab === "following") return lh('div', { className: "lc-feed-ctl" }, sortPick("following"), lh(ShowFriendsBox, null));
   if (tab === "local") return lh('div', { className: "lc-feed-ctl" }, lh(FromMenu, null), sortPick("local"));
   const f = LC_FEEDS.find(function (x) { return x.id === tab; });
   if (f && f.pin) return lh('div', { className: "lc-feed-ctl" },
