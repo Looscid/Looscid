@@ -1,0 +1,42 @@
+name: bump-200
+
+on:
+  push:
+    branches: [restore-feed-tabs]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: restore-feed-tabs
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Bump to Build 200
+        run: |
+          node .github/scripts/bump-200.mjs
+          node --check app/js/core.js
+          node --check app/js/feed.js
+          node --check app/js/more.js
+          node .github/scripts/sync-release.mjs
+
+      - name: Remove this one-shot workflow and script, commit and push
+        run: |
+          git config user.name "Carter"
+          git config user.email "2three1y@gmail.com"
+          git rm -f .github/workflows/bump-200.yml .github/scripts/bump-200.mjs
+          git add app/js/core.js app/js/feed.js app/js/more.js app/index.html app/sw.js app/version.json
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 1; fi
+          git commit -m "Build 200: remove Feed mode radios, restore Friends and Local tabs, sync release"
+          git push origin HEAD:restore-feed-tabs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
