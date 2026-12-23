@@ -66,5 +66,5 @@
 -        lh('span', { className: "lc-sw-l" }, def.l), Looscid.lcJoinName(def.l, val) ? null : lh('span', { className: "sr-only" }, ", "),
 +        lh('span', { className: "lc-sw-l" }, def.l),
          lh('span', { className: "lc-sw-v" }, val, lh(Ic.Chv, { style: { width: 13, height: 13, color: "var(--tx3)", flexShrink: 0 }, "aria-hidden": "true", focusable: "false" })))),
-     open ? lh(LcI27Glyph, {}) : null);
+     open ? lh(LcPicker, { def: def, id: id, v: v, onPick: function (x) { setOpen(false); if (String(x) !== String(v)) put(x, false); }, onClose: function () { setOpen(false); } }) : null);
  }
