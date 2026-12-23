@@ -1,0 +1,84 @@
+name: Apply labs commandbar patch
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout labs-commandbar
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: labs-commandbar
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Apply registry patch to core.js
+        run: |
+          cat > /tmp/apply-registry.mjs <<'EOF'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const file = 'app/js/core.js';
+          let src = readFileSync(file, 'utf8');
+          function once(oldS, newS) {
+            const n = src.split(oldS).length - 1;
+            if (n !== 1) { console.error(`Expected 1 match, found ${n}: ${oldS.slice(0, 60)}`); process.exit(1); }
+            src = src.split(oldS).join(newS);
+          }
+          once('  commands: { label: "Commands", page: "commands" },\n',
+            '  commands: { label: "Commands", page: "commands" },\n' +
+            '  // Command audit (Dec 23 2026): every More item is reachable by command too.\n' +
+            '  lists: { label: "Lists", page: "lists" },\n' +
+            '  liked: { label: "Liked", page: "liked" },\n' +
+            '  discover: { label: "Discover", root: "discover" },\n' +
+            '  reportcenter: { label: "Report Center", page: "report_center" },\n' +
+            '  reportproblem: { label: "Report a problem", page: "helpcenter", data: { art: "report-a-problem" } },\n');
+          once('"open help": "commands" };\n',
+            '"open help": "commands",\n' +
+            '  // Command audit (Dec 23 2026): More items reachable by phrase.\n' +
+            '  "open profile": "profile", "view your profile": "profile", "my profile": "profile",\n' +
+            '  "open liked": "liked", "liked": "liked",\n' +
+            '  "open lists": "lists", "lists": "lists",\n' +
+            '  "open discover": "discover", "discover": "discover",\n' +
+            '  "open inbox": "inbox", "inbox": "inbox", "open chats": "messages", "chats": "messages",\n' +
+            '  "open help center": "helpcenter", "help center": "helpcenter",\n' +
+            '  "open report center": "reportcenter", "report center": "reportcenter",\n' +
+            '  "open report a problem": "reportproblem", "report a problem": "reportproblem",\n' +
+            '  "open legal": "legal", "legal": "legal" };\n');
+          once('  ["commands", "the Commands page: every command, each one a button that runs it"],\n',
+            '  ["commands", "the Commands page: every command, each one a button that runs it"],\n' +
+            '  ["open profile", "your profile, view your profile"], ["liked", "Liked, everything you liked"], ["open lists", "Lists, your lists"],\n' +
+            '  ["open discover", "Discover"], ["open inbox", "Inbox, Alerts and Chats"], ["open chats", "Inbox, Chats"],\n' +
+            '  ["help center", "the Help Center"], ["report a problem", "report a bug or an idea"], ["report center", "your reports and their status"],\n' +
+            '  ["create", "the Create options"], ["new dream", "the Dream composer, empty"], ["legal", "Legal"],\n');
+          writeFileSync(file, src);
+          console.log('Applied registry patch to ' + file);
+          EOF
+          node /tmp/apply-registry.mjs
+
+      - name: Syntax check core.js
+        run: node --check app/js/core.js
+
+      - name: Sync release (SRI hashes)
+        run: node .github/scripts/sync-release.mjs
+
+      - name: Commit and push to labs-commandbar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git status
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "feat(labs): register More items as Commandbar commands; sync SRI [skip ci]"
+            git push origin labs-commandbar
+          fi
