@@ -1,0 +1,12 @@
+{
+  "updated": "2026-12-23T18:52:00Z",
+  "overall": "major_outage",
+  "components": [
+    {"id": "app-frontend", "name": "App Frontend", "description": "The Looscid app in your browser, including Home and Following.", "status": "major_outage"},
+    {"id": "rem-api", "name": "Rem API", "description": "Looscid's server for Dreams, replies, likes, ReDreams, follows and reports.", "status": "operational"},
+    {"id": "rem-feed", "name": "Rem Feed", "description": "Public Dreams that Rem serves to the Home feed.", "status": "operational"}
+  ],
+  "incidents": [
+    {"id": "feed-runtime-crash-build-200", "title": "Major Outage: Feed runtime crash on Build 200", "state": "investigating", "impact": "major_outage", "started": "2026-12-23T08:36:55Z", "updated": "2026-12-23T18:52:00Z", "body": "Build 200 makes the Home feed crash in the browser with a runtime error, so Dreams may not appear. Rem is answering. A rollback to Build 199 (commit 1ffeab2) has been ordered and is being applied.", "components": ["app-frontend"]}
+  ]
+}
