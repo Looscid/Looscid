@@ -1,14 +1,14 @@
 {
   "app": "Looscid",
   "branch": "main",
-  "version": "2026.139.58",
-  "build": 197,
+  "version": "2026.139.59",
+  "build": 198,
   "features": 139,
-  "fixes": 58,
+  "fixes": 59,
   "builds_without_fixes": 139,
-  "released": "2026-11-29T23:19:00Z",
-  "title": "Round 7.52",
+  "released": "2026-12-23T01:45:00Z",
+  "title": "Round 7.54",
   "codename": "Welcome Mat",
-  "notes": "Accessibility names were cleaned up and versioned assets gained Subresource Integrity.",
-  "label": "Welcome Mat: Looscid 2026.139.58 (197)"
+  "notes": "The in-app update notice now clears in every tab once the update takes over, and Install can be retried if an update does not apply.",
+  "label": "Welcome Mat: Looscid 2026.139.59 (198)"
 }

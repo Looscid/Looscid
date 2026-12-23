@@ -2,9 +2,10 @@
   if (!('serviceWorker' in navigator)) return;
   const script = document.currentScript;
   const workerUrl = new URL('../sw.js', script.src);
-  const updateVersion = '7.54-pwa2';
+  const updateVersion = '7.54-pwa3';
   const appliedKey = 'looscid:update-applied';
-  const installingKey = 'looscid:update-installing';
+  // True only in the tab where the user pressed Install. Other tabs never reload because of it.
+  let installRequested = false;
 
   function whenBody(callback) {
     if (document.body) callback();
@@ -93,6 +94,11 @@
     });
   }
 
+  function removeUpdateNotice() {
+    const notice = document.getElementById('looscid-update-ready');
+    if (notice) notice.remove();
+  }
+
   function showUpdateReady(registration) {
     if (!registration.waiting || !navigator.serviceWorker.controller) return;
     whenBody(() => {
@@ -108,9 +114,21 @@
       install.textContent = 'Install';
       install.addEventListener('click', () => {
         const waiting = registration.waiting;
-        if (!waiting) return;
-        sessionStorage.setItem(installingKey, updateVersion);
+        if (!waiting) {
+          removeUpdateNotice();
+          return;
+        }
+        installRequested = true;
+        install.disabled = true;
+        message.textContent = 'Installing the Looscid update...';
         waiting.postMessage('LOOSCID_SKIP_WAITING');
+        // If the new version has not taken over after 15 seconds, let the user try again.
+        setTimeout(() => {
+          if (!installRequested || !document.getElementById('looscid-update-ready')) return;
+          installRequested = false;
+          install.disabled = false;
+          message.textContent = 'The update did not install. Press Install to try again.';
+        }, 15000);
       });
       notice.append(message, install);
       document.body.prepend(notice);
@@ -118,9 +136,11 @@
   }
 
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (sessionStorage.getItem(installingKey) !== updateVersion) return;
-    sessionStorage.removeItem(installingKey);
-    localStorage.setItem(appliedKey, updateVersion);
+    // The new version is in control. Remove the banner in every tab, whether or not this tab asked for it.
+    removeUpdateNotice();
+    if (!installRequested) return;
+    installRequested = false;
+    try { localStorage.setItem(appliedKey, updateVersion); } catch (error) { /* storage blocked: reload anyway */ }
     window.location.reload();
   });
 

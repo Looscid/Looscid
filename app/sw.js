@@ -1,5 +1,5 @@
 // Looscid main-app shell cache. Bump this version with app releases.
-const CACHE_NAME = 'looscid-main-shell-7.54-pwa2';
+const CACHE_NAME = 'looscid-main-shell-7.54-pwa3';
 const APP_SCOPE = new URL(self.registration.scope);
 const SHELL_URLS = [
     new URL('./', APP_SCOPE).href,
