@@ -1,0 +1,70 @@
+===================================================================
+--- a/app/js/core.js
++++ b/app/js/core.js
+@@ -3135,24 +3135,24 @@
+       items:[
+       // Touch-style settings (Carter, Oct 30 2026 7:42 PM, "Yea to all"): one short list, most-used first, like a braille
+       // notetaker's options menu. Accessibility (Sense is its first row) leads; LooscidID moved down beside General.
+-      { id:"accessibility", grp:"you", icon:"Accessibility", label:"Accessibility", action(){onClose();navigate("settings_accessibility");} },
+-      { id:"earcons", grp:"talk", icon:"Audio", label:"Earcons", action(){onClose();navigate("settings_audio");} },
+-      { id:"alerts", grp:"talk", icon:"Alerts", label:"Alerts", action(){onClose();navigate("settings_notifications");} },
++      { id:"accessibility", grp:"you", icon:"Accessibility", label:"Accessibility", sub:"Sense, text size, motion and more", action(){onClose();navigate("settings_accessibility");} },
++      { id:"earcons", grp:"talk", icon:"Audio", label:"Earcons", sub:"Sounds and their volume", action(){onClose();navigate("settings_audio");} },
++      { id:"alerts", grp:"talk", icon:"Alerts", label:"Alerts", sub:"What notifies you and how", action(){onClose();navigate("settings_notifications");} },
+       // Nov 8 2026 (Carter, 8:44 and 8:45 PM): the Chats row is gone. Its one setting, Who can message me, was already in
+       // Privacy & Security, Permissions (the same saved choice), and Chats' old ways in open it there (MessageSettings).
+       // Nov 8 2026 (Carter: "Privacy is in security like iOS"): one Privacy & Security row, like iOS. Its id stays "privacy",
+       // so a custom Settings Order keeps its place.
+-      { id:"privacy", grp:"you", icon:"Privacy", label:"Privacy & Security", action(){onClose();try { sessionStorage.removeItem("looscid_priv_open"); } catch (e) {} navigate("settings_privacy");} },
++      { id:"privacy", grp:"you", icon:"Privacy", label:"Privacy & Security", sub:"Your key, login, passcode and devices", action(){onClose();try { sessionStorage.removeItem("looscid_priv_open"); } catch (e) {} navigate("settings_privacy");} },
+       // Nov 8 2026 (Carter, 8:47 PM: "Yes for both"): Rem's own screen is a row inside LooscidID (js/more.js), not here.
+-      { id:"customization", grp:"you", icon:"Customizability", label:"Customization", action(){onClose();navigate("settings_customizability");} },
++      { id:"customization", grp:"you", icon:"Customizability", label:"Customization", sub:"Settings order, tabs and themes", action(){onClose();navigate("settings_customizability");} },
+       // Nov 8 2026 (Carter, 8:44 PM: "Customization. ... Cherry also live there"): Cherry's settings are a row in Customization
+       // now (LC_CZ_CATS), not a top-level row; the same screen, and Back from it goes to Customization.
+-      { id:"looscidid", grp:"id", icon:"LooscidID", label:"LooscidID", sub:"Profile, Bridges, Rem and your data", action(){onClose();navigate("settings_account");} },
++      { id:"looscidid", grp:"id", icon:"LooscidID", label:"LooscidID", sub:"Your keys, relays, bridges and local data", action(){onClose();navigate("settings_account");} },
+       // Oct 31 2026 (Carter, 11:28 PM) Security had its own row under the LooscidID card, and LooscidID had a Security row
+       // too. Nov 8 2026 (Carter: "We have a security in 2 place"): both are gone; your key, passcode, login methods, backup
+       // file, Rem, devices and Security checkup are in Privacy & Security now (the row above).
+-      { id:"general", grp:"gen", icon:"Settings", label:"General", action(){onClose();navigate("settings_general");} },
+-      { id:"helpcenter", grp:"help", icon:"Help", label:"Help Center", action(){onClose();navigate("helpcenter");} },
++      { id:"general", grp:"gen", icon:"Settings", label:"General", sub:"Language, time and region", action(){onClose();navigate("settings_general");} },
++      { id:"helpcenter", grp:"help", icon:"Help", label:"Help Center", sub:"Guides and answers", action(){onClose();navigate("helpcenter");} },
+       // Round 7.38 (Carter, Oct 26 2026 5:21 PM: "Logout should also be in the Settings menu", one word, like Login): the
+       // last row, in its own group, like iOS's Sign Out. It runs the same Logout as your profile's More button and asks first.
+       { id:"logout", grp:"logout", icon:"Logout", label:"Logout", danger:true, action(){onClose();lcOpenLogout();} },
+@@ -3393,10 +3393,10 @@
+   // The name comes from the row's own words, in reading order: label, value, then the line under it. The value is said
+   // right after the label (hidden text) and drawn on the right (hidden from the screen reader), so the two never differ.
+   return lh('li', { key: o.id, className: cls },
+-    lh('button', { type: "button", id: o.id, className: "mitem lc-i27-row", onClick: o.onClick, "aria-label": o.name || lcJoinName(o.label, o.value, o.sub) || undefined },
++    lh('button', { type: "button", id: o.id, className: "mitem lc-i27-row", onClick: o.onClick, "aria-label": o.name || undefined },
+       lh('span', { className: "lc-i27-ic", style: { background: t[1] }, "aria-hidden": "true" }, lh(LcI27Glyph, { g: t[0] })),
+       lh('span', { className: "lc-i27-txt" },
+-        lh('span', { className: "lc-i27-lbl" }, o.label, o.value && !lcJoinName(o.label, o.value, o.sub) && !o.name ? lh('span', { className: "sr-only" }, ", " + o.value) : null),
++        lh('span', { className: "lc-i27-lbl" }, o.label),
+         o.sub ? lh('span', { className: "lc-i27-sub" }, o.sub) : null),
+       o.value ? lh('span', { className: "lc-i27-val", "aria-hidden": "true" }, o.value) : null,
+       o.noChev ? null : lh(LcI27Glyph, { g: "chev", size: 14, cls: "lc-i27-chev" })));
+@@ -8337,7 +8337,7 @@
+   if (/\blc-reset\b/.test(cls)) return "Puts these settings back to default";
+   if (/\blc-create-opt\b/.test(cls)) return "Makes a new " + first;
+   if (el.hasAttribute("aria-expanded")) return el.getAttribute("aria-expanded") === "true" ? "Hides what's inside" : "Shows what's inside";
+-  if (/\b(mitem|lc-i27-row|lc-ios-row|lc-cat)\b/.test(cls)) return "Opens " + first;
++  if (/\b(mitem|lc-i27-row|lc-ios-row|lc-cat)\b/.test(cls)) return first;
+   if (el.getAttribute("aria-haspopup") === "dialog" || el.getAttribute("aria-haspopup") === "true") return "Opens " + first;
+   return "Opens " + first;
+ }
+===================================================================
+--- a/app/js/more.js
++++ b/app/js/more.js
+@@ -4549,7 +4549,7 @@
+     lh('div', { className: "lc-row lc-pickrow" },
+       // Its name is its own words, "Speak timestamps, Full" (the comma is for speech only), so what's read is what's shown.
+       lh('button', { type: "button", id: id, className: "lc-sw lc-pick", "aria-label": Looscid.lcJoinName(def.l, val), onClick: function () { setOpen(true); } },
+-        lh('span', { className: "lc-sw-l" }, def.l), Looscid.lcJoinName(def.l, val) ? null : lh('span', { className: "sr-only" }, ", "),
++        lh('span', { className: "lc-sw-l" }, def.l),
+         lh('span', { className: "lc-sw-v" }, val, lh(Ic.Chv, { style: { width: 13, height: 13, color: "var(--tx3)", flexShrink: 0 }, "aria-hidden": "true", focusable: "false" })))),
+     open ? lh(LcI27Glyph, {}) : null);
+ }
