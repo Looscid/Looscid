@@ -1,0 +1,42 @@
+name: fix-200
+
+on:
+  push:
+    branches: [restore-feed-tabs]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: restore-feed-tabs
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Apply Build 200 fix
+        run: |
+          node .github/scripts/fix-200.mjs
+          node --check app/js/feed.js
+          node --check app/js/core.js
+          node .github/scripts/sync-release.mjs
+          node -e "const fs=require('fs'),c=require('crypto');for(const [f,n] of [['app/js/feed.js','feed'],['app/js/core.js','core']]){const h='sha384-'+c.createHash('sha384').update(fs.readFileSync(f)).digest('base64');const s=fs.readFileSync('app/index.html','utf8');const m=s.match(new RegExp('js/'+n+'\\.js\\?v=[^"]*" integrity="([^"]*)"'));if(!m||m[1]!==h){throw new Error(n+' SRI mismatch: index='+(m&&m[1])+' file='+h);}console.log(n+' SRI ok '+h);}"
+
+      - name: Remove this one-shot workflow and script, commit and push
+        run: |
+          git config user.name "Carter"
+          git config user.email "2three1y@gmail.com"
+          git rm -f .github/workflows/fix-200.yml .github/scripts/fix-200.mjs
+          git add -A app
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 1; fi
+          git commit -m "Build 200: Show friends under Following, sync release and SRI"
+          git push origin HEAD:restore-feed-tabs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
