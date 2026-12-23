@@ -6,9 +6,9 @@
   "features": 139,
   "fixes": 59,
   "builds_without_fixes": 139,
-  "released": "2026-12-23T01:45:00Z",
+  "released": "2026-12-23T01:54:49Z",
   "title": "Round 7.54",
-  "codename": "Welcome Mat",
+  "codename": "First Light",
   "notes": "The in-app update notice now clears in every tab once the update takes over, and Install can be retried if an update does not apply.",
-  "label": "Welcome Mat: Looscid 2026.139.59 (198)"
+  "label": "First Light: Looscid 2026.139.59 (198)"
 }
