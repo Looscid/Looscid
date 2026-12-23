@@ -66,8 +66,9 @@ function FeedPage({navigate, prefs, cherryCtx}) {
   const [pub, setPub] = useState({ list: [], state: "idle" });
   // Round 7.16 (#216): Federated has no Local any more (it asked for your location and was empty most of the time).
   const nets = Looscid.lcFedNets();
-  const wantPub = tab === "federated" && nets.indexOf("nostr") >= 0 && !!Looscid.lcNostr;
-  const pubKey = wantPub ? "all" : "";
+  const loc = (Looscid.lcFedLocal && Looscid.lcFedLocal()) || null; // Local: your rough area (a 5-letter geohash)
+  const wantPub = tab === "local" && !!loc && nets.indexOf("nostr") >= 0 && !!Looscid.lcNostr;
+  const pubKey = wantPub ? "g:" + loc.g : "";
   useEffect(function () {
     if (!pubKey) return; let live = true;
     setPub(function (p) { return { list: p.key === pubKey ? p.list : [], state: "loading", key: pubKey }; });
@@ -79,7 +80,7 @@ function FeedPage({navigate, prefs, cherryCtx}) {
   const [srv, setSrv] = useState({ list: [], state: "idle" });
   /* Nov 9 2026 (UI audit, top 10 #2): For You, the first tab, reads Rem too. Before, only Federated asked Rem, so every new
      person saw "No Dreams yet" on Home even though Rem had Dreams from everyone. */
-  const wantSrv = (tab === "for you" || (tab === "federated" && nets.indexOf("looscid") >= 0)) && !!Looscid.lcNet;
+  const wantSrv = tab === "for you" && !!Looscid.lcNet;
   const srvSort = lcFeedOrder() === "new" ? "new" : ""; // Newest asks Rem for pure time too (GET /feed?sort=new)
   useEffect(function () {
     if (!wantSrv) return; let live = true;
@@ -134,7 +135,7 @@ function FeedPage({navigate, prefs, cherryCtx}) {
           wantSrv && srv.state === "error" ? lh('p', { className: "esl" }, "Couldn't reach Rem, so I can't show everyone's Dreams right now. Check your connection and try again in a minute.") : null,
           lh('p', { className: "esl" }, tab==="following" && showFriends ? "No Dreams from friends yet. Quiet in here." : "No Dreams yet. Kinda peaceful, honestly."), // Round 7.41: playful, still says what to do
           lh('p', { style: {fontSize:14,color:"var(--tx2)",marginTop:6,lineHeight:1.6,maxWidth:260,textAlign:"center"} },
-            (tab==="following" && showFriends) ? "Friends are Dreamors who follow each other. Follow someone back and they show up here." : tab==="following" ? "Follow some people and this feed wakes up." : tab==="federated" && !nets.length ? "Pick at least one network in Settings, Customization, Feeds." : /^pin:/.test(tab) ? "Dreams for this tab land here once there are some." : "When someone Dreams, it lands here. Or you could go first."),
+            (tab==="following" && showFriends) ? "Friends are Dreamors who follow each other. Follow someone back and they show up here." : tab==="following" ? "Follow some people and this feed wakes up." : tab==="local" && !loc ? "Turn on Local in the From menu to see Dreams near you." : /^pin:/.test(tab) ? "Dreams for this tab land here once there are some." : "When someone Dreams, it lands here. Or you could go first."),
           // Nov 7 2026 (Grok's stranger path): Help is linked right from the empty Feed. Circles only gets its own words.
           // Nov 8 2026: Only my topics can leave For You empty, so it says why and where to change it.
           tab==="for you" && lcFyTopics().only && lcFyTopics().topics.length > 0 && lh('p', { style: {fontSize:14,color:"var(--tx2)",marginTop:6,maxWidth:260,textAlign:"center"} }, "Only my topics is on, so For You only shows Dreams about your topics. Pick more topics or turn it off with Change topics."),
@@ -350,6 +351,11 @@ function lcFeedVisible(tab, raw, o) {
   };
   let list;
   if (tab === "following") list = lcSortDreams(raw.filter(function (d) { return src.people(d) && (!o.showFriends || (o.friends && o.friends.has(d.user.id))); }), Looscid.lcFeedSort("following"));
+  else if (tab === "friends") list = lcSortDreams(raw.filter(function (d) { return !!d.user && !!o.friends && o.friends.has(d.user.id); }), Looscid.lcFeedSort("following"));
+  else if (tab === "local") {
+    const near = Looscid.lcFedLocal ? Looscid.lcFedLocal() : null;
+    list = !near ? [] : lcSortDreams((o.pub || []).filter(function (d) { return !!d.g && String(d.g).indexOf(near.g.slice(0, 4)) === 0; }), "latest");
+  }
   else if (tab === "federated") {
     const nets = Looscid.lcFedNets(), sub = Looscid.lcFedSub();
     const have = new Set(raw.map(function (d) { return d.nid; }).filter(Boolean));
@@ -434,7 +440,7 @@ function FeedControls({ tab, cherryCtx, dreams, pubState }) {
   // Nov 8 2026: For You offers the topic picker (it lives in Settings, Customizability, Feeds). A real link to that screen.
   if (tab === "for you") return lh('div', { className: "lc-feed-ctl" }, lh(FyTopicsLine, null), sortPick("for you"));
   if (tab === "following") return lh('div', { className: "lc-feed-ctl" }, sortPick("following"));
-  if (tab === "federated") return lh(FederatedControls, { pubState: pubState, sortPick: sortPick });
+  if (tab === "local") return lh('div', { className: "lc-feed-ctl" }, lh(FromMenu, null), sortPick("local"));
   const f = LC_FEEDS.find(function (x) { return x.id === tab; });
   if (f && f.pin) return lh('div', { className: "lc-feed-ctl" },
     lh('p', { className: "lc-muted" }, "A tab you pinned: " + (f.pin.kind === "tag" ? "the hashtag " : f.pin.kind === "circle" ? "the Circle " : f.pin.kind === "person" ? "Dreams from " : f.pin.kind === "list" ? "your list " : "") + (f.pin.kind === "thread" ? "a thread." : f.label + ".")),
@@ -546,4 +552,26 @@ function useFeedState() {
   }, []);
   return [feed, fr];
 }
+
+// From: which networks the Local tab reads, and your area for it. A static menu. Mastodon and Bluesky are not read yet.
+function FromMenu() {
+  useFeedTick();
+  const nets = Looscid.lcFedNets(), loc = Looscid.lcFedLocal ? Looscid.lcFedLocal() : null;
+  const [asking, setAsking] = useState(false);
+  const turnOn = function () {
+    if (!navigator.geolocation) { announce("Location is not available on this device."); return; }
+    setAsking(true);
+    navigator.geolocation.getCurrentPosition(function (p) { setAsking(false); Looscid.lcSetFedLocal({ on: true, g: Looscid.lcGeohash(p.coords.latitude, p.coords.longitude, 5) }); announce("Local is on. Dreams near your area show here."); },
+      function () { setAsking(false); announce("Couldn't get your area. Check location permission and try again."); }, { maximumAge: 600000, timeout: 15000 });
+  };
+  return lh('fieldset', { className: "lc-fed-nets lc-from" }, lh('legend', null, "From"),
+    LC_FED_NETS.filter(function (n) { return !n.soon; }).map(function (n) {
+      return lh('div', { key: n.id, className: "lc-chk-row" },
+        lh('input', { type: "checkbox", id: "from-net-" + n.id, checked: nets.indexOf(n.id) >= 0, onChange: function (e) { Looscid.lcSetFedNet(n.id, e.target.checked); } }),
+        lh('label', { htmlFor: "from-net-" + n.id }, n.label));
+    }),
+    loc ? lh('button', { type: "button", id: "local-off", className: "btn bgb lc-btn", onClick: function () { Looscid.lcSetFedLocal(null); announce("Local is off. Your area was removed from this device."); } }, "Turn off Local")
+      : lh('button', { type: "button", id: "local-on", className: "btn bgb lc-btn", "aria-disabled": asking ? "true" : undefined, onClick: asking ? undefined : turnOn }, asking ? "Asking for your location..." : "Turn on Local (Dreams near you)"));
+}
+
 })(window.Looscid = window.Looscid || {});

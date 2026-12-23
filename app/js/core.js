@@ -6392,7 +6392,8 @@ function lcA11yIntent(raw) {
 const LC_FEEDS_BASE = [
   { id: "for you", label: "For You", alias: ["for you", "foryou", "for u"] },
   { id: "following", label: "Following", alias: ["following", "followed"] },
-  { id: "federated", label: "Federated", alias: ["federated", "fediverse", "network", "the network", "everyone"] },
+  { id: "friends", label: "Friends", alias: ["friends", "friend", "mutuals", "mutual"] },
+  { id: "local", label: "Local", alias: ["local", "nearby", "around me", "around you"] },
 ];
 const LC_FED_SUBS = [
   { id: "popular", label: "Popular", alias: ["popular", "top", "trending"] },
@@ -6489,7 +6490,6 @@ function lcGeohash(lat, lon, len) {
 }
 function lcSetFedLocal(v) { try { if (v) localStorage.setItem(LC_FED_LOCAL_KEY, JSON.stringify(v)); else localStorage.removeItem(LC_FED_LOCAL_KEY); } catch (e) {} window.dispatchEvent(new CustomEvent("looscid:fedlocal")); }
 // Round 7.16 (#216): Local (Dreams from around you) is gone from Federated, so a rough area saved for it is removed.
-try { localStorage.removeItem(LC_FED_LOCAL_KEY); } catch (e) {}
 Object.assign(Looscid, { lcPins, lcPinId, lcPinHas, lcPinAdd, lcPinRemove, lcPinsMove, lcPinRelabel, lcFeedsRebuild, lcFedSub, lcSetFedSub, lcFedNets, lcSetFedNet, lcFeedSort, lcSetFeedSort, lcFyFollow, lcSetFyFollow, lcFedLocal, lcSetFedLocal, lcGeohash });
 Looscid.LC_FEEDS = LC_FEEDS;
 const lcFeedKey = function (s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); };
@@ -6509,9 +6509,8 @@ Looscid.LC_FEED_MODES = LC_FEED_MODES;
 function lcFeedMode(v) { return v === "menu" ? v : "tabs"; }
 Looscid.LC_FEED = (function () { try { return sessionStorage.getItem("looscid_feed") || "for you"; } catch (e) { return "for you"; } })();
 // Round 5: the separate Friends tab is gone; Following + "Show friends" is the one way to see mutuals.
-if (Looscid.LC_FEED === "friends") { Looscid.LC_FEED = "following"; try { localStorage.setItem("looscid_show_friends", "1"); sessionStorage.setItem("looscid_feed", "following"); } catch (e) {} }
 // Build 151 (#54): the old Local, Popular and Latest tabs open Federated on that tab; the old Circles tab opens For You.
-if (/^(local|popular|latest)$/.test(Looscid.LC_FEED)) { try { localStorage.setItem(LC_FED_SUB_KEY, Looscid.LC_FEED); } catch (e) {} Looscid.LC_FEED = "federated"; }
+if (/^(popular|latest)$/.test(Looscid.LC_FEED)) { try { localStorage.setItem(LC_FED_SUB_KEY, Looscid.LC_FEED); } catch (e) {} Looscid.LC_FEED = "federated"; }
 if (!LC_FEEDS.some(function (f) { return f.id === Looscid.LC_FEED; })) Looscid.LC_FEED = "for you";
 const LC_FRIENDS_WORDS = ["friends", "friend", "mutuals", "mutual", "friends feed", "mutuals feed"];
 Looscid.LC_FRIENDS_WORDS = LC_FRIENDS_WORDS;
