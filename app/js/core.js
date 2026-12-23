@@ -3836,7 +3836,7 @@ function LcMenu(props) {
         className: "lmenu-item" + (i === active ? " act" : "") + (it.close ? " lmenu-close" : "") + (it.danger ? " lmenu-danger" : "") + (props.itemClass && !it.close ? " " + props.itemClass : ""),
         onClick: function () { choose(it); }, onMouseMove: function () { if (active !== i) setActive(i); } },
       radio ? lh('span', { className: "lmenu-check", "aria-hidden": "true" }, it.id === value ? "\u2713" : "") : null,
-      lh('span', null, it.name, it.note ? lh('span', { className: "lmenu-note" }, ", " + it.note) : null,
+      lh('span', null, it.name, it.note ? lh('span', { className: "lmenu-note" }, " " + it.note) : null,
         dsc ? lh('span', { className: "lmenu-desc", "aria-hidden": "true" }, dsc) : null));
   };
   // Group headings: each group is role=group, named by its heading.
