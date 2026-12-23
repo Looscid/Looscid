@@ -3588,7 +3588,7 @@ Looscid.LOOSCID_FIXES = LOOSCID_FIXES;
    exact version text: "Midnight Snack: Looscid 2026.135.56 (191)", no Round (lcCodenamed in core.js). A new build needs a
    new codename here, in LOOSCID_CODENAME (core.js), version.json and the CHANGELOG.md heading. No repeats. */
 const LC_VERSION_HISTORY = [
-  { version: LOOSCID_VERSION, build: 200, released: LOOSCID_RELEASED, title: LOOSCID_ROUND, codename: LOOSCID_CODENAME, notes: [
+  { version: LOOSCID_VERSION, build: 200, released: LOOSCID_RELEASED, title: (window.Looscid && Looscid.LOOSCID_CODENAME ? `${Looscid.LOOSCID_CODENAME}: Looscid ${Looscid.LOOSCID_VERSION} (${Looscid.LOOSCID_BUILD})` : "Looscid"), codename: (window.Looscid && Looscid.LOOSCID_CODENAME) || "", notes: [
     "Friends and Local are feed tabs again, and Federated is no longer a tab.",
     "The Feed mode choices above the tabs are gone, so the tab strip is right at the top.",
     "Each feed keeps its own sort controls under the tabs."
