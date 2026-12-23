@@ -1,0 +1,42 @@
+name: Cleanup and Merge
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup-and-merge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main with full history
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Delete stale merged branches
+        run: |
+          for b in feat/release-sync-workflow feature/telegram-mini-app fix/build-help-vm-document; do
+            git push origin --delete "$b" || echo "Could not delete $b (it may already be deleted); continuing"
+          done
+
+      - name: Fetch settings-raw-changes
+        run: git fetch origin settings-raw-changes:settings-raw-changes
+
+      - name: Apply patch, merge settings-raw-changes, and push main
+        run: |
+          set -e
+          git config user.name "Carter"
+          git config user.email "2three1y@gmail.com"
+          git checkout main
+          if [ -f patches/r-a-w-settings-surgery.patch ]; then
+            git apply patches/r-a-w-settings-surgery.patch
+            git commit -am "Apply R.A.W. Settings Surgery"
+          else
+            echo "Patch file not present; skipping apply"
+          fi
+          git merge --no-edit settings-raw-changes -m "Merge settings-raw-changes into main"
+          git push origin main
