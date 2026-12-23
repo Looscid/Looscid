@@ -5203,7 +5203,7 @@ Looscid.LOOSCID_SLOGAN = LOOSCID_SLOGAN;
    version.json at the site root carries the same numbers; the update check compares its build. */
 const LOOSCID_VERSION = "2026.139.59";
 Looscid.LOOSCID_VERSION = LOOSCID_VERSION;
-const LOOSCID_BUILD = 199;
+const LOOSCID_BUILD = 200;
 Looscid.LOOSCID_BUILD = LOOSCID_BUILD;
 /* Round 7.41 (Carter, Oct 26 2026: "not corpo shit"): every Round gets a codename. Round 7.42: every build has one, back to
    build 136. Set the next one here and in the new LC_VERSION_HISTORY entry (its codename field), version.json ("codename")
@@ -5214,7 +5214,7 @@ Looscid.LOOSCID_ROUND = LOOSCID_ROUND; Looscid.LOOSCID_CODENAME = LOOSCID_CODENA
 /* Round 7.41: the one line under the Home heading. Edit this one string to change what it says (empty string hides it). */
 const LOOSCID_NOW_WORKING_ON = "sending photos, polls, links and places with your Dreams";
 Looscid.LOOSCID_NOW_WORKING_ON = LOOSCID_NOW_WORKING_ON;
-const LOOSCID_RELEASED = "2026-12-23T01:54:49Z"; // this update's commit time (version.json "released" matches)
+const LOOSCID_RELEASED = "2026-12-23T08:28:56.503Z"; // this update's commit time (version.json "released" matches)
 Looscid.LOOSCID_RELEASED = LOOSCID_RELEASED;
 // Round 11 fixes (QA round 10): About and Commandbar show only the time built into the running code, never version.json's
 // (the build number stays the same across commits, so an older copy still running would show a newer commit's time).

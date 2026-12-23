@@ -126,7 +126,6 @@ function FeedPage({navigate, prefs, cherryCtx}) {
         /* Round 7.41 (Carter, Oct 26 2026): one line saying what I'm building right now. Edit LOOSCID_NOW_WORKING_ON in core.js. */
         , Looscid.LOOSCID_NOW_WORKING_ON ? lh('p', { id: "home-now", className: "lc-home-now" }, "Now working on: " + Looscid.LOOSCID_NOW_WORKING_ON) : null
       )
-      , lh(FeedOrder, null)
       , lh('div', { className: "lc-feed-bar" }, lh(FeedTabs, null))
       , lh('div', { className: "lc-feed-ctl" }, lh(FeedControls, { tab: tab, cherryCtx: cherryCtx, dreams: rawDreams, pubState: pubKey && pub.key === pubKey ? pub.state : "idle" }))
       /* Nov 9 2026: while Rem's Dreams are on the way, say so instead of "No Dreams yet". */
