@@ -127,7 +127,7 @@ function FeedPage({navigate, prefs, cherryCtx}) {
         , Looscid.LOOSCID_NOW_WORKING_ON ? lh('p', { id: "home-now", className: "lc-home-now" }, "Now working on: " + Looscid.LOOSCID_NOW_WORKING_ON) : null
       )
       , lh('div', { className: "lc-feed-bar" }, lh(FeedTabs, null))
-      , lh('div', { className: "lc-feed-ctl" }, lh(FeedControls, { tab: tab, cherryCtx: cherryCtx, dreams: rawDreams, pubState: pubKey && pub.key === pubKey ? pub.state : "idle" }))
+      , lh('div', { className: "lc-feed-ctl" }, lh(FeedControls, { tab: tab, cherryCtx: cherryCtx, dreams: rawDreams, pubState: pubKey && pub.key === pubKey ? pub.state : "idle" }), tab === "following" ? lh('div', { className: "lc-feed-ctl" }, lh(ShowFriendsBox, null)) : null)
       /* Nov 9 2026: while Rem's Dreams are on the way, say so instead of "No Dreams yet". */
       , visible.length===0 && wantSrv && (srv.state === "loading" || srv.state === "idle") && Looscid.LcLoadingLine ? lh('div', { className: "es" }, lh(Looscid.LcLoadingLine, { sr: "Getting Dreams from Rem", id: "rem-loading" }))
       : visible.length===0 && lh('div', { className: "es" },
@@ -436,7 +436,7 @@ function FeedControls({ tab, cherryCtx, dreams, pubState }) {
   };
   // Nov 8 2026: For You offers the topic picker (it lives in Settings, Customizability, Feeds). A real link to that screen.
   if (tab === "for you") return lh('div', { className: "lc-feed-ctl" }, lh(FyTopicsLine, null), sortPick("for you"));
-  if (tab === "following") return lh('div', { className: "lc-feed-ctl" }, sortPick("following"), lh(ShowFriendsBox, null));
+  if (tab === "following") return lh('div', { className: "lc-feed-ctl" }, sortPick("following"));
   if (tab === "local") return lh('div', { className: "lc-feed-ctl" }, lh(FromMenu, null), sortPick("local"));
   const f = LC_FEEDS.find(function (x) { return x.id === tab; });
   if (f && f.pin) return lh('div', { className: "lc-feed-ctl" },
