@@ -1,0 +1,51 @@
+name: Fix ReferenceError in more.js
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Patch more.js
+        run: |
+          cat > /tmp/patch-more.mjs <<'EOF'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const file = 'app/js/more.js';
+          const from = 'title: LOOSCID_ROUND, codename: LOOSCID_CODENAME';
+          const to = 'title: (window.Looscid && Looscid.LOOSCID_CODENAME ? `${Looscid.LOOSCID_CODENAME}: Looscid ${Looscid.LOOSCID_VERSION} (${Looscid.LOOSCID_BUILD})` : "Looscid"), codename: (window.Looscid && Looscid.LOOSCID_CODENAME) || ""';
+          const src = readFileSync(file, 'utf8');
+          const count = src.split(from).length - 1;
+          if (count !== 1) {
+            console.error(`Expected exactly 1 match, found ${count}. Aborting.`);
+            process.exit(1);
+          }
+          writeFileSync(file, src.split(from).join(to));
+          console.log('Patched app/js/more.js');
+          EOF
+          node /tmp/patch-more.mjs
+
+      - name: Sync release (SRI hashes)
+        run: node .github/scripts/sync-release.mjs
+
+      - name: Commit and push to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add app/js/more.js app/index.html app/version.json sw.js
+          git commit -m "fix(more): resolve ReferenceError LOOSCID_ROUND and sync SRI [skip ci]"
+          git push origin main
