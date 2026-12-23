@@ -2504,7 +2504,7 @@ const CHILD_SAFETY_CONTENT = `<p><strong>Last updated: November 8, 2026</strong>
 </ul>
 <h2>How to report</h2>
 <ul>
-<li>Report it in the Report Center: press Report on the Dream or profile, or open Profile, More, Report Center, and pick Child safety. It goes straight to Looscid moderators.</li>
+<li>Report it in Reports: press Report on the Dream or profile, or open Profile, More, Reports, and pick Child safety. It goes straight to Looscid moderators.</li>
 <li>You can also report child sexual abuse material directly to <a href="https://report.cybertip.org/" target="_blank" rel="noopener noreferrer">NCMEC's CyberTipline</a>.</li>
 <li>If a child is in immediate danger, contact your local emergency services first.</li>
 </ul>
@@ -3153,6 +3153,10 @@ function lcMoreSections(o) {
       // file, Rem, devices and Security checkup are in Privacy & Security now (the row above).
       { id:"general", grp:"gen", icon:"Settings", label:"General", sub:"Language, time and region", action(){onClose();navigate("settings_general");} },
       { id:"helpcenter", grp:"help", icon:"Help", label:"Help Center", sub:"Guides and answers", action(){onClose();navigate("helpcenter");} },
+      { id:"help-cherry", grp:"help", icon:"Cherry", label:"Cherry", sub:"Looscid's own AI, in Customization", action(){onClose();navigate("cherry");} },
+      { id:"help-circles", grp:"help", icon:"Help", label:"Circles", sub:"The Circles you own and are in", action(){onClose();navigate("groups");} },
+      { id:"help-reports", grp:"help", icon:"Help", label:"Reports", sub:"Report a Dream, a person, a Circle or child safety, and see ur reports", action(){onClose();navigate("report_center");} },
+      { id:"help-commandbar", grp:"help", icon:"Commands", label:"Commandbar", sub:"Run commands and see their output", action(){onClose();setTimeout(function(){if(Looscid.LC_OPEN_CMD)Looscid.LC_OPEN_CMD();},60);} },
       // Round 7.38 (Carter, Oct 26 2026 5:21 PM: "Logout should also be in the Settings menu", one word, like Login): the
       // last row, in its own group, like iOS's Sign Out. It runs the same Logout as your profile's More button and asks first.
       { id:"logout", grp:"logout", icon:"Logout", label:"Logout", danger:true, action(){onClose();lcOpenLogout();} },
@@ -3170,7 +3174,7 @@ function lcMoreSections(o) {
       // Nov 8 2026: Looscid's own issue tracker lives in the Help Center (js/issues.js); this opens its article.
       { icon:"Help", label:"Report a problem", sub:"Report a bug or an idea, and agree or disagree with other reports", action(){onClose();Looscid.LC_HELP_NEXT = { kind: "art", id: "report-a-problem" };navigate("helpcenter");} },
       // Nov 8 2026: the Report Center, every report u made and its status.
-      { icon:"Help", label:"Report Center", sub:"Report a Dream, a person, a Circle or child safety, and see ur reports", action(){onClose();navigate("report_center");} },
+      { icon:"Help", label:"Reports", sub:"Report a Dream, a person, a Circle or child safety, and see ur reports", action(){onClose();navigate("report_center");} },
       { icon:"Commands", label:"Commands", sub:"Every Commandbar command and keyboard shortcut, each one a button that runs it", action(){onClose();navigate("commands");} },
     ]},
   ];
@@ -7206,7 +7210,7 @@ const LC_PLACES = {
   lists: { label: "Lists", page: "lists" },
   liked: { label: "Liked", page: "liked" },
   discover: { label: "Discover", root: "discover" },
-  reportcenter: { label: "Report Center", page: "report_center" },
+  reportcenter: { label: "Reports", page: "report_center" },
   reportproblem: { label: "Report a problem", page: "helpcenter", data: { art: "report-a-problem" } },
   helpcenter: { label: "Help Center", page: "helpcenter" }, // Round 6.6
   legal: { label: "Legal", page: "legal" }, // Round 6.6

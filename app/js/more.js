@@ -651,17 +651,17 @@ function ProfileView({ user, isMe, navigate, cherryCtx, onUpdateProfile, authUse
        { id: "lists", name: "Lists", a: function () { navigate("lists"); } },
        { id: "drafts", name: "Drafts", a: function () { navigate("drafts"); } }]))
       .concat(g(G2, [
-       { id: "cherry", name: "Cherry", a: function () { navigate("cherry"); } }, // Cherry off: opens Settings, Cherry, and says so
+       
        // Round 7.16 (#216): Circles is its own item. The Discover page that held Discover, Circles and Lists is gone (Discover
        // is a tab, Lists is above).
-       { id: "circles", name: "Circles", a: function () { navigate("groups"); } },
-       { id: "create", name: "Create", a: function () { navigate("more_create"); } },
+       
+       
        { id: "alerts", name: "Inbox", a: function () { navigate("more_alerts"); } }, // Round 7.17 (#149): Alerts is Inbox
        { id: "settings", name: "Settings", a: function () { navigate("settings_open"); } },
-       { id: "cmdbar", name: "Commandbar", a: function () { setTimeout(function () { if (Looscid.LC_OPEN_CMD) Looscid.LC_OPEN_CMD(); }, 60); } },
-       { id: "help", name: "Help", a: function () { navigate("helpcenter"); } },
+       
+       
        // Nov 8 2026: the Report Center, ur reports and their status.
-       { id: "reportcenter", name: "Report Center", a: function () { navigate("report_center"); } },
+       
        { id: "commands", name: "Commands", a: function () { navigate("commands"); } }]))
       .concat(g(G3, [
        { id: "credits", name: "Credits", a: function () { navigate("credits"); } },
