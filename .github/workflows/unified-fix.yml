@@ -1,0 +1,37 @@
+name: unified-fix
+
+on:
+  push:
+    branches: [restore-feed-tabs]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: restore-feed-tabs
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Apply the fix
+        run: node .github/scripts/apply-unified-fix.mjs
+
+      - name: Remove this one-shot workflow and script, commit and push
+        run: |
+          git config user.name "Carter"
+          git config user.email "2three1y@gmail.com"
+          git rm -f .github/workflows/unified-fix.yml .github/scripts/apply-unified-fix.mjs
+          git add -A app
+          if git diff --cached --quiet -- app; then echo "Nothing to commit." && git commit --allow-empty -m "Remove one-shot unified-fix workflow" && git push origin HEAD:restore-feed-tabs; exit 0; fi
+          git commit -m "Build 201: menu note comma to space, footer min-height"
+          git push origin HEAD:restore-feed-tabs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
