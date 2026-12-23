@@ -4346,11 +4346,17 @@ const LC_COMING_SOON = [
   { name: "Collaborative Dreams", where: "Labs, concept", desc: "Write a Dream together with another Dreamor. Two voices, one Dream." },
 ];
 Looscid.LC_COMING_SOON = LC_COMING_SOON;
+function LcCmdBarLabsSwitch() {
+  const [on, setOn] = React.useState(Looscid.lcCmdOn());
+  return lh(A11ySwitch, { id: "lc-labs-cmdbar", label: "Commandbar visibility", desc: "Off by default. When off, the Commandbar, its button and Ctrl or Cmd plus K are all hidden.", on: on,
+    onToggle: function () { const v = !on; try { localStorage.setItem("looscid-labs-cmdbar", v ? "1" : "0"); } catch (e) {} setOn(v); announce("Commandbar visibility: " + (v ? "on" : "off") + "."); } });
+}
 function LabsSettings({ navigate }) {
   return lh('div', { className: "pg" },
     lh(BackHeader, { title: "Labs", onBack: function () { navigate("settings"); } }),
     lh('div', { style: { padding: "0 16px 24px" } },
       lh('p', { className: "lc-desc", style: { fontSize: 15 } }, "Looscid Labs is where we build in public. Nothing on this page is a control: it is a plain list of what we plan, so every other screen shows only things that work today."),
+      lh(LcCmdBarLabsSwitch, null),
       lh('h2', { className: "slbl", id: "lc-soon-h" }, "Coming soon"),
       lh('ul', { className: "lc-labs", "aria-labelledby": "lc-soon-h" }, LC_COMING_SOON.map(function (f) {
         return lh('li', { key: f.name, className: "lc-labs-i" },

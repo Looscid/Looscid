@@ -3253,7 +3253,7 @@ function MainMenu({ onClose, navigate, goRoot, prefs, unreadNotifs, unreadMsgs, 
       React.createElement('button', {type:"button", id:"more-liked", className:"lc-more-profile", onClick:function(){ onClose(); navigate("liked"); }}, React.createElement('span', null, "Liked")),
       // Part 35 (2three1y, Oct 12 4:46-4:50 PM): Commandbar lives in More only, as one plain button. Control+K (Command+K)
       // keeps working everywhere.
-      React.createElement('button', {type:"button", id:"more-open-cmd", className:"lc-more-profile", onClick:function(){ onClose(); setTimeout(function () { if (Looscid.LC_OPEN_CMD) Looscid.LC_OPEN_CMD(); }, 60); }}, React.createElement('span', null, "Open Commandbar")),
+      React.createElement('button', {type:"button", id:"more-open-cmd", className:"lc-more-profile", hidden: !Looscid.lcCmdOn(), onClick:function(){ onClose(); setTimeout(function () { if (Looscid.LC_OPEN_CMD) Looscid.LC_OPEN_CMD(); }, 60); }}, React.createElement('span', null, "Open Commandbar")),
 
       React.createElement('ul', {className:"mlist msec-list", role:"list"}, SECTIONS.filter(function (s) { return !s.hideInMenu; }).map(function(s) {
         // Part 32: list items holding plain controls, never headings. Part 40 (#67): each section is a link to its own
@@ -7202,12 +7202,20 @@ const LC_PLACES = {
   cherryhistory: { label: "Cherry, Your History, All", page: "cherry", data: { cmd: "all" }, ownFocus: true },
   // Round 6.5.3: every Commandbar command on one page, each a button that runs it.
   commands: { label: "Commands", page: "commands" },
+  // Command audit (Dec 23 2026): every More item is reachable by command too.
+  lists: { label: "Lists", page: "lists" },
+  liked: { label: "Liked", page: "liked" },
+  discover: { label: "Discover", root: "discover" },
+  reportcenter: { label: "Report Center", page: "report_center" },
+  reportproblem: { label: "Report a problem", page: "helpcenter", data: { art: "report-a-problem" } },
   helpcenter: { label: "Help Center", page: "helpcenter" }, // Round 6.6
   legal: { label: "Legal", page: "legal" }, // Round 6.6
 };
 Looscid.LC_PLACES = LC_PLACES;
 // NexOS features: the same labels and descriptions on the More screen and in the main menu.
 Looscid.LC_OPEN_CMD = null; // set by App: opens Commandbar
+// Commandbar is off until turned on in Labs. Stored on this device only.
+Looscid.lcCmdOn = function () { try { return localStorage.getItem("looscid-labs-cmdbar") === "1"; } catch (e) { return false; } };
 // Round 6: one "Apps" group (More screen and main menu): each app opens inside Looscid, plus Commandbar and Music.
 function lcAppItems() {
   return LC_NEXOS_APPS.map(function (x) { return { id: x.id, l: x.name, sub: x.sub, go: function (nav) { Looscid.LC_NEXOS_OPEN = x; nav("nexos_app", x); } }; }).concat([
@@ -7233,7 +7241,17 @@ const LC_EXACT = { "open commandbar": "terminal", "commandbar": "terminal", "ope
   "cherry history": "cherryhistory", "open cherry history": "cherryhistory", "cherry chat history": "cherryhistory", "cherry all chats": "cherryhistory", "cherry chats": "cherryhistory", "cherry your history": "cherryhistory", "cherry all": "cherryhistory",
   "pinned chats": "cherrypinned", "pinned cherry": "cherrypinned",
   "about looscid": "about", "open about looscid": "about", "aboutlooscid": "about", // Round 6.6
-  "commands": "commands", "open commands": "commands", "commands page": "commands", "open commands page": "commands", "all commands": "commands", "command list": "commands", "open command list": "commands", "list commands": "commands", "help page": "commands", "open help": "commands" };
+  "commands": "commands", "open commands": "commands", "commands page": "commands", "open commands page": "commands", "all commands": "commands", "command list": "commands", "open command list": "commands", "list commands": "commands", "help page": "commands", "open help": "commands",
+  // Command audit (Dec 23 2026): More items reachable by phrase.
+  "open profile": "profile", "view your profile": "profile", "my profile": "profile",
+  "open liked": "liked", "liked": "liked",
+  "open lists": "lists", "lists": "lists",
+  "open discover": "discover", "discover": "discover",
+  "open inbox": "inbox", "inbox": "inbox", "open chats": "messages", "chats": "messages",
+  "open help center": "helpcenter", "help center": "helpcenter",
+  "open report center": "reportcenter", "report center": "reportcenter",
+  "open report a problem": "reportproblem", "report a problem": "reportproblem",
+  "open legal": "legal", "legal": "legal" };
 // Round 6.5.3: spaces are optional, terminal style: "opencherry", "cherrychats", "pinnedchats", "openfeed".
 const LC_EXACT_SQ = {};
 Object.keys(LC_EXACT).forEach(function (k) { const q = k.replace(/ /g, ""); if (!(q in LC_EXACT_SQ)) LC_EXACT_SQ[q] = LC_EXACT[k]; });
@@ -7309,6 +7327,10 @@ const LC_COMMANDS = [
   ["open cherry", "Cherry, your on-device assistant"], ["new cherry chat", "open Cherry with a new chat, focus in the message box"],
   ["cherry pinned chats", "Cherry, Your History, the Pinned tab"], ["cherry history", "Cherry, Your History, the All tab with every chat"],
   ["commands", "the Commands page: every command, each one a button that runs it"],
+  ["open profile", "your profile, view your profile"], ["liked", "Liked, everything you liked"], ["open lists", "Lists, your lists"],
+  ["open discover", "Discover"], ["open inbox", "Inbox, Alerts and Chats"], ["open chats", "Inbox, Chats"],
+  ["help center", "the Help Center"], ["report a problem", "report a bug or an idea"], ["report center", "your reports and their status"],
+  ["create", "the Create options"], ["new dream", "the Dream composer, empty"], ["legal", "Legal"],
 ];
 Looscid.LC_COMMANDS = LC_COMMANDS;
 function lcNorm(s) { return String(s || "").toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim(); }
@@ -8799,7 +8821,7 @@ function App() {
     return () => { if (mq.removeEventListener) mq.removeEventListener("change", f); else if (mq.removeListener) mq.removeListener(f); };
   }, []);
   useEffect(() => {
-    const onKey = e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { e.preventDefault(); if (openCmdRef.current) openCmdRef.current(); } };
+    const onKey = e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { if (!Looscid.lcCmdOn()) return; e.preventDefault(); if (openCmdRef.current) openCmdRef.current(); } };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
@@ -9360,6 +9382,7 @@ useEffect(() => {
   const setA11yPatch = patch => { Looscid.A11Y_NOW = Object.assign({}, Looscid.A11Y_NOW, patch); setPrefs(p => Object.assign({}, p, { accessibility: Object.assign({}, A11Y_DEFAULTS, p.accessibility || {}, patch) })); };
   const openCmd = (prefill) => {
     if (showWelcome) return;
+    if (!Looscid.lcCmdOn()) return;
     // Round 6.5.3: the Commands page can open Commandbar with a command typed in, ready for its word.
     Looscid.LC_CMD_PREFILL = typeof prefill === "string" ? prefill : null;
     const inp = document.getElementById("lc-cmd-input"); if (inp) { inp.focus(); return; }
@@ -9820,7 +9843,7 @@ useEffect(() => {
       , showMenu && React.createElement(MainMenu, { key: menuInit ? "m-" + menuInit.n : "m", initOpen: menuInit && menuInit.open, initFocus: menuInit && menuInit.focus, onClose: ()=>{ setShowMenu(false); setMenuInit(null); }, navigate: navigate, goRoot: goRoot, prefs: prefs, unreadNotifs: unreadNotifs, unreadMsgs: unreadMsgs, appDreams: appDreams,})
       , showAnalytics && React.createElement(AnalyticsBanner, { onDone: () => setShowAnalytics(false),})
       , showHabitCard && React.createElement(HabitInsightCard, { onDismiss: ()=>setShowHabitCard(false),})
-      , cmdOpen && lh(CommandBar, { onClose: closeCmd, exec: execCommand, onFull: function () { setCmdOpen(false); cmdReturn.current = null; if (page !== "terminal") termBack.current = page; navigate("terminal"); } })
+      , cmdOpen && Looscid.lcCmdOn() && lh(CommandBar, { onClose: closeCmd, exec: execCommand, onFull: function () { setCmdOpen(false); cmdReturn.current = null; if (page !== "terminal") termBack.current = page; navigate("terminal"); } })
       , askDevice && getWelcomeSeen() && lh(DeviceQuestion, { onDone: onDeviceDone })
       // Nov 9 2026 (Carter): Local mode is gone, and so is its "Switch to the Looscid server?" question. In its place: "Your
       // Dreams were synced to Rem", once, when older Dreams go up (js/remsync.js). Always on the page so its live region is ready.
