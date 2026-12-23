@@ -4549,7 +4549,7 @@ function LcPickRow({ def, id, v, put }) {
     lh('div', { className: "lc-row lc-pickrow" },
       // Its name is its own words, "Speak timestamps, Full" (the comma is for speech only), so what's read is what's shown.
       lh('button', { type: "button", id: id, className: "lc-sw lc-pick", "aria-label": Looscid.lcJoinName(def.l, val), onClick: function () { setOpen(true); } },
-        lh('span', { className: "lc-sw-l" }, def.l), Looscid.lcJoinName(def.l, val) ? null : lh('span', { className: "sr-only" }, ", "),
+        lh('span', { className: "lc-sw-l" }, def.l),
         lh('span', { className: "lc-sw-v" }, val, lh(Ic.Chv, { style: { width: 13, height: 13, color: "var(--tx3)", flexShrink: 0 }, "aria-hidden": "true", focusable: "false" })))),
     open ? lh(LcPicker, { def: def, id: id, v: v, onPick: function (x) { setOpen(false); if (String(x) !== String(v)) put(x, false); }, onClose: function () { setOpen(false); } }) : null);
 }
