@@ -1,0 +1,44 @@
+name: Looscid
+options:
+  bundleIdPrefix: com.looscid
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  swift-secp256k1:
+    url: https://github.com/21-DOT-DEV/swift-secp256k1
+    from: 0.25.1
+targets:
+  Looscid:
+    type: application
+    platform: iOS
+    sources:
+      - path: Looscid
+    dependencies:
+      - package: swift-secp256k1
+        product: P256K
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.looscid.app
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+  LooscidCoreTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests/LooscidCoreTests
+    dependencies:
+      - target: Looscid
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Looscid:
+    build:
+      targets:
+        Looscid: all
+    test:
+      targets:
+        - LooscidCoreTests
