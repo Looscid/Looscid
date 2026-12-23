@@ -1,0 +1,21 @@
+name: Remote Runner
+on:
+  workflow_dispatch:
+    inputs:
+      cmd:
+        description: 'Command to run'
+        default: 'git apply patches/r-a-w-settings-surgery.patch && git commit -am "Apply R.A.W. Settings Surgery" && git push'
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: settings-raw-changes
+      - name: Run command
+        run: |
+          git config user.name "Carter"
+          git config user.email "2three1y@gmail.com"
+          ${{ github.event.inputs.cmd }}
