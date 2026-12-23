@@ -1,231 +1,138 @@
 <!DOCTYPE html>
-<html lang="en-US">
+<html lang='en-US'>
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta charset='UTF-8'/>
+<meta name='viewport' content='width=device-width,initial-scale=1'/>
 <title>Status - Looscid</title>
-<link rel="stylesheet" href="/Looscid/assets/fonts/dm/dm-fonts.css?v=7.53-ux1">
-<link rel="stylesheet" href="/Looscid/assets/site-footer.css?v=7.53-ux1">
+<link rel='stylesheet' href='/Looscid/assets/fonts/dm/dm-fonts.css?v=7.53-ux1'>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#07050f;--sf:#100d1e;--sf2:#161228;
-  --bd:rgba(255,255,255,0.07);--bd2:rgba(255,255,255,0.13);
-  --tx:#ede9fe;--tx2:#9d85c0;--tx3:#9585bb;
-  --ac:#6d28d9;--ac2:#9333ea;--ac3:#c084fc;
-  --gr:#34d399;--yw:#fbbf24;--rd:#f87171;
-}
-body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;padding:0 0 60px}
-a{color:var(--ac3);text-decoration:none}
-a:hover{text-decoration:underline}
-
-/* Skip link */
-.skip{position:absolute;top:-60px;left:0;background:var(--ac);color:#fff;padding:13px 16px;border-radius:0 0 8px 0;font-weight:700;font-size:14px;z-index:100;transition:top .2s}
-.skip:focus{top:0}
-
-header{background:rgba(7,5,15,.95);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd);padding:20px 20px 16px;position:sticky;top:0;z-index:10}
-.header-inner{max-width:680px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:inline-flex;align-items:center;gap:10px}.brand-logo{display:block;width:32px;height:32px;border-radius:22%}
-.logo{font-family:'DM Serif Display',Georgia,serif;font-size:20px;background:linear-gradient(135deg,#e9d5ff,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.back-link{font-size:13px;color:var(--tx3);display:flex;align-items:center;gap:5px;min-height:44px}
-
-main{max-width:680px;margin:0 auto;padding:32px 20px 0}
-
-/* Overall status banner */
-.overall{border-radius:16px;padding:20px 22px;margin-bottom:32px;display:flex;align-items:center;gap:16px}
-.overall.all-good{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3)}
-.overall.degraded{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25)}
-.overall.outage{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3)}
-.overall-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;animation:pulse 2s ease-in-out infinite}
-.overall.all-good .overall-dot{background:var(--gr);box-shadow:0 0 12px var(--gr)}
-.overall.degraded .overall-dot{background:var(--yw);box-shadow:0 0 12px var(--yw)}
-.overall.outage .overall-dot{background:var(--rd);box-shadow:0 0 12px var(--rd)}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-.overall-title{font-family:'DM Serif Display',Georgia,serif;font-size:20px;margin-bottom:3px}
-.overall-sub{font-size:13px;color:var(--tx2)}
-.overall.all-good .overall-title{color:var(--gr)}
-.overall.degraded .overall-title{color:var(--yw)}
-.overall.outage .overall-title{color:var(--rd)}
-
-/* Uptime bar */
-.uptime-section{margin-bottom:32px}
-.section-title{font-size:11px;font-weight:800;color:var(--tx3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
-.uptime-bar{display:flex;gap:3px;margin-bottom:6px}
-.uptime-day{flex:1;height:32px;border-radius:4px;cursor:pointer;transition:opacity .15s}
-.uptime-day:hover{opacity:.8}
-.uptime-day.up{background:var(--gr)}
-.uptime-day.partial{background:var(--yw)}
-.uptime-day.down{background:var(--rd)}
-.uptime-legend{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3)}
-.uptime-pct{font-size:13px;font-weight:700;color:var(--gr);margin-top:8px}
-
-/* Services */
-.services{margin-bottom:32px}
-.service-card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:14px}
-.service-icon{display:none}
-.service-info{flex:1}
-.service-name{font-size:14px;font-weight:600;color:var(--tx);margin-bottom:2px}
-.service-desc{font-size:11px;color:var(--tx3)}
-.status-pill{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:100px;font-size:12px;font-weight:700;flex-shrink:0}
-.status-pill.operational{background:rgba(52,211,153,.12);color:var(--gr)}
-.status-pill.degraded{background:rgba(251,191,36,.12);color:var(--yw)}
-.status-pill.outage{background:rgba(248,113,113,.12);color:var(--rd)}
-.status-pill.maintenance{background:rgba(109,40,217,.12);color:var(--ac3)}
-.status-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
-
-/* Incidents */
-.incidents{margin-bottom:32px}
-.incident-card{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:10px}
-.incident-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px}
-.incident-title{font-size:14px;font-weight:600}
-.incident-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:100px;text-transform:uppercase;flex-shrink:0}
-.incident-badge.resolved{background:rgba(52,211,153,.15);color:var(--gr)}
-.incident-badge.investigating{background:rgba(251,191,36,.15);color:var(--yw)}
-.incident-body{font-size:12px;color:var(--tx2);line-height:1.6}
-.incident-time{font-size:11px;color:var(--tx3);margin-top:6px}
-.no-incidents{text-align:center;padding:32px 20px;color:var(--tx3);font-size:13px}
-.no-incidents-icon{font-size:36px;margin-bottom:8px}
-
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* Subscribe */
-.subscribe-card{background:linear-gradient(135deg,rgba(109,40,217,.1),rgba(147,51,234,.05));border:1px solid rgba(168,85,247,.2);border-radius:16px;padding:20px;margin-bottom:32px;text-align:center}
-.subscribe-title{font-family:'DM Serif Display',Georgia,serif;font-size:18px;margin-bottom:6px}
-.subscribe-sub{font-size:13px;color:var(--tx2);margin-bottom:16px;line-height:1.6}
-.subscribe-form{display:flex;gap:8px;max-width:380px;margin:0 auto}
-.subscribe-input{flex:1;background:var(--sf2);border:1px solid var(--bd2);border-radius:10px;padding:10px 13px;color:var(--tx);font-family:inherit;font-size:14px;outline:none}
-.subscribe-input:focus{border-color:var(--ac2)}
-.subscribe-input::placeholder{color:var(--tx3)}
-.subscribe-btn{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-.subscribe-btn:active{opacity:.85}
-
-/* Last updated */
-.last-updated{text-align:center;font-size:11px;color:var(--tx3);padding-top:8px}
-
-/* Nov 9 2026: real status page */
-.overall.outage .overall-dot{background:var(--rd)}
-.services{list-style:none}
-.service-name,.service-desc{margin:0}
-.status-pill{min-height:24px}
-.check-row{text-align:center;margin:14px 0 28px}
-.check-btn{min-height:44px;min-width:44px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;border:none;border-radius:10px;padding:10px 18px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.plain{font-size:14px;color:var(--tx);line-height:1.6;margin:0 0 12px}
-.plain a{color:var(--ac3);display:inline-block;padding:12px 0}
-h2.section-title{margin-top:8px}
-@media (prefers-reduced-motion:reduce){.overall-dot{animation:none}}
+:root{--bg:#07050f;--sf:#120f22;--bd:#3b3360;--tx:#f5f3ff;--tx2:#d4cbea;--ac:#c4b5fd}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;line-height:1.6}
+a{color:var(--ac);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid #fde68a;outline-offset:2px}
+.skip{position:absolute;left:8px;top:-60px;background:#fff;color:#000;padding:10px 14px;border-radius:8px;font-weight:700;z-index:10}
+.skip:focus{top:8px}
+header{border-bottom:1px solid var(--bd);padding:16px 20px}
+.hi{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand img{width:32px;height:32px;border-radius:22%}
+.logo{font-family:'DM Serif Display',Georgia,serif;font-size:20px;color:#f5f3ff}
+.back{font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+main{max-width:720px;margin:0 auto;padding:28px 20px 48px}
+h1{font-family:'DM Serif Display',Georgia,serif;font-size:30px;font-weight:400;margin-bottom:16px}
+h2{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--tx2);margin:32px 0 12px}
+.banner{border-radius:12px;padding:16px 18px;margin-bottom:20px;border:2px solid}
+.banner strong{display:block;font-size:17px;margin-bottom:4px}
+.banner p{font-size:14px;color:var(--tx)}
+.overall{border-radius:12px;padding:16px 18px;border:1px solid var(--bd);background:var(--sf)}
+.overall p{font-size:16px}
+.meta{font-size:13px;color:var(--tx2);margin-top:6px}
+.comps{list-style:none;display:grid;gap:8px}
+.row{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.name{font-weight:700;font-size:15px}
+.desc{font-size:13px;color:var(--tx2)}
+.badge{font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap;border:1px solid}
+.b-operational{background:#052e1f;color:#6ee7b7;border-color:#6ee7b7}
+.b-degraded{background:#3b2a05;color:#fde68a;border-color:#fde68a}
+.b-partial_outage{background:#3b1d05;color:#fdba74;border-color:#fdba74}
+.b-major_outage{background:#3f0d0d;color:#fca5a5;border-color:#fca5a5}
+.b-maintenance{background:#2e1065;color:#c4b5fd;border-color:#c4b5fd}
+.b-checking{background:#1e1b33;color:var(--tx2);border-color:var(--bd)}
+.inc{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:10px}
+.inc h3{font-size:16px;margin-bottom:6px}
+.inc p{font-size:14px;color:var(--tx2)}
+.plain{font-size:14px;color:var(--tx2);margin-bottom:10px}
+button{min-height:44px;background:#5b21b6;color:#fff;border:none;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.row-actions{margin:14px 0 0}
+footer{border-top:1px solid var(--bd);padding:24px 20px;font-size:14px;color:var(--tx2)}
+footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+footer a{min-height:44px;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
-
-<a href="#main" title="Jumps to that part of this page" class="skip">Skip to main content</a>
-
-<header role="banner">
-  <div class="header-inner">
-    <span class="brand"><img class="brand-logo" src="assets/icons/icon-512.png?v=nl1" alt="Looscid logo: a white open ring with a dot in the middle, on blue" role="img" aria-label="Looscid logo: a white open ring with a dot in the middle, on blue" width="32" height="32"><span class="logo" aria-hidden="true">Looscid</span></span>
-    <a href="/Looscid/" title="Goes to Home" class="back-link">← Back to app</a>
-  </div>
-</header>
-
-<main id="main">
-
-  <!-- Nov 9 2026 (UI audit, top 10 #1): this page used to be fake. "All Systems Operational", "99.97% uptime" and
-       "Last checked 4s ago" were typed in by hand, the 90 day bar was random, Subscribe sent nothing, and it said chats were
-       end-to-end encrypted. Now it asks Rem for real (GET /health and GET /feed, read only) and says only what it saw.
-       It keeps no history, so there's no uptime number. Nothing here is a live region except #status-live, which speaks
-       only when you press Check again. -->
-  <h1 class="overall-title" id="status-h1" tabindex="-1">Looscid status</h1>
-  <div class="overall" id="overall">
-    <div class="overall-dot" aria-hidden="true"></div>
-    <p class="overall-sub" id="overall-text">Checking Rem now. This needs JavaScript on.</p>
-  </div>
-
-  <section aria-labelledby="checks-heading">
-    <h2 class="section-title" id="checks-heading">What I checked</h2>
-    <ul class="services" id="checks">
-      <li class="service-card">
-        <div class="service-info">
-          <p class="service-name">Rem, the Looscid server</p>
-          <p class="service-desc">Keeps Dreams, replies, likes, ReDreams, follows and reports.</p>
-        </div>
-        <p class="status-pill" id="st-rem">Checking</p>
-      </li>
-      <li class="service-card">
-        <div class="service-info">
-          <p class="service-name">Reading Dreams</p>
-          <p class="service-desc">Can Rem hand out the newest public Dreams right now?</p>
-        </div>
-        <p class="status-pill" id="st-feed">Checking</p>
-      </li>
-      <li class="service-card">
-        <div class="service-info">
-          <p class="service-name">This website</p>
-          <p class="service-desc">The app and the Help Center, hosted on GitHub Pages.</p>
-        </div>
-        <p class="status-pill operational">Up, you're on it</p>
-      </li>
-    </ul>
-    <ul class="services"><li class="service-card"><div class="service-info"><p class="service-name">Saving on this device</p><p class="service-desc">I checked localStorage and IndexedDB by writing and reading back.</p></div><p class="status-pill" id="st-storage">Checking</p></li><li class="service-card"><div class="service-info"><p class="service-name">Sounds</p><p class="service-desc">I checked whether this browser can start Web Audio for earcons.</p></div><p class="status-pill" id="st-sounds">Checking</p></li></ul><section aria-labelledby="device-a11y-heading"><h2 class="section-title" id="device-a11y-heading">Accessibility on this device</h2><ul class="services"><li class="service-card"><div class="service-info"><p class="service-name">Reduced motion</p><p class="service-desc">I checked your browser's reduced motion preference.</p></div><p class="status-pill" id="st-motion">Checking</p></li><li class="service-card"><div class="service-info"><p class="service-name">Contrast</p><p class="service-desc">I checked your browser's contrast preference.</p></div><p class="status-pill" id="st-contrast">Checking</p></li><li class="service-card"><div class="service-info"><p class="service-name">Screen reader announcer</p><p class="service-desc">I checked that this page's announcer is present, not whether a screen reader is running.</p></div><p class="status-pill" id="st-announcer">Checking</p></li></ul></section><p class="last-updated" id="last-check">Not checked yet.</p>
-    <p class="check-row"><button type="button" class="check-btn" id="check-again">Check again</button></p>
-  </section>
-
-  <section aria-labelledby="cant-heading">
-    <h2 class="section-title" id="cant-heading">What this page can't tell you</h2>
-    <p class="plain">This page checks Rem from your device, right when you open it. It doesn't keep a history, so I don't show an uptime number. It doesn't check Cherry, Nostr relays or other apps you connect.</p>
-    <p class="plain">If something's broken for you, please tell me. <a href="/Looscid/help-center/contact/" title="Goes to Contact Us in the Help Center">Contact Us</a> has every way to reach me. I also post about outages in the <a href="https://discord.gg/M6xrD8EBXU" title="Opens Discord" rel="noopener noreferrer">Looscid Discord</a>.</p>
-  </section>
-
-  <p id="status-live" class="sr-only" aria-live="polite"></p>
+<a class='skip' href='#main'>Skip to main content</a>
+<header><div class='hi'><span class='brand'><img src='assets/icons/icon-512.png?v=nl1' width='32' height='32' alt='Looscid logo: a white open ring with a dot in the middle, on blue'><span class='logo'>Looscid</span></span><a class='back' href='/Looscid/'>Back to app</a></div></header>
+<main id='main'>
+<h1>Looscid status</h1>
+<div id='banner' class='banner' role='status' hidden></div>
+<section class='overall' aria-labelledby='ov-h'><h2 id='ov-h' class='sr-only'>Overall status</h2><p id='ov-text'>Loading status...</p><p class='meta' id='ov-upd'></p></section>
+<section aria-labelledby='comp-h'><h2 id='comp-h'>Components</h2><ul class='comps' id='components'></ul></section>
+<section aria-labelledby='inc-h'><h2 id='inc-h'>Incidents</h2><div id='incidents'></div></section>
+<section aria-labelledby='live-h'><h2 id='live-h'>Live check from this device</h2><p class='plain'>Your browser checks Rem when this page opens. The result is shown here only and is not saved.</p><ul class='comps'><li class='row'><span class='name'>Rem API</span><span class='badge b-checking' id='lc-api'>Checking</span></li><li class='row'><span class='name'>Rem Feed</span><span class='badge b-checking' id='lc-feed'>Checking</span></li></ul><p class='row-actions'><button type='button' id='again'>Check again</button></p><p class='meta' id='lc-time' aria-live='polite'></p></section>
+<section aria-labelledby='cant-h'><h2 id='cant-h'>What this page can't tell you</h2><p class='plain'>This page shows the status set by Carter, plus a live check of Rem from your device. It keeps no history, so there is no uptime number. It doesn't check Cherry, Nostr relays or other apps you connect.</p><p class='plain'>If something's broken for you, <a href='/Looscid/help/contact/'>contact us in the Help Center</a>. Updates also go in the <a href='https://discord.gg/M6xrD8EBXU' rel='noopener noreferrer'>Looscid Discord</a>.</p></section>
 </main>
-
-<footer class="sf"><div class="sf-in"><p class="sf-intro">I'm Carter. I build Looscid, an open, local-first home for Dreams.</p><p class="sf-brand"><img src="/Looscid/assets/icons/icon-512.png?v=nl1" alt="Looscid logo: a white open ring with a dot in the middle, on blue" role="img" aria-label="Looscid logo: a white open ring with a dot in the middle, on blue" width="28" height="28"><span class="sf-name" aria-hidden="true">Looscid</span></p><div class="sf-cols"><section class="sf-col" aria-labelledby="sf-make-heading"><button type="button" data-sf-toggle aria-expanded="false" aria-controls="sf-make-body">What I make</button><div id="sf-make-body" hidden><h2 id="sf-make-heading">What I make</h2><p>Looscid itself, plus the small tools I build alongside it</p><ul><li><a href="/Looscid/" title="Goes to Home">Looscid</a></li><li><a href="/Looscid/help/" title="Goes to Help Center">Help Center</a></li><li><a href="https://2three1y.github.io/" title="Go to Carter's website" aria-label="2three1y — https://2three1y.github.io/" target="_blank" rel="noopener noreferrer">2three1y (external)</a></li><li><a href="https://github.com/2three1y/chaoticmodel" title="Go to GitHub" aria-label="chaoticmodel — https://github.com/2three1y/chaoticmodel" target="_blank" rel="noopener noreferrer">chaoticmodel (external)</a></li><li><a href="https://github.com/2three1y/codetranslator" title="Go to GitHub" aria-label="Codetranslator — https://github.com/2three1y/codetranslator" target="_blank" rel="noopener noreferrer">Codetranslator (external)</a></li></ul></div></section><section class="sf-col" aria-labelledby="sf-hi-heading"><button type="button" data-sf-toggle aria-expanded="false" aria-controls="sf-hi-body">Say hi</button><div id="sf-hi-body" hidden><h2 id="sf-hi-heading">Say hi</h2><p>These are my official accounts</p><ul><li><a href="https://discord.gg/M6xrD8EBXU" title="Go to Discord" aria-label="Discord — https://discord.gg/M6xrD8EBXU" target="_blank" rel="noopener noreferrer">Discord (external)</a></li><li><a href="https://www.reddit.com/r/Looscid/" title="Go to Reddit" aria-label="Reddit — https://www.reddit.com/r/Looscid/" target="_blank" rel="noopener noreferrer">Reddit (external)</a></li><li><a href="https://x.com/Looscid" title="Go to X" aria-label="X — https://x.com/Looscid" target="_blank" rel="noopener noreferrer">X (external)</a></li><li><a href="https://github.com/Looscid" title="Go to GitHub" aria-label="GitHub — https://github.com/Looscid" target="_blank" rel="noopener noreferrer">GitHub (external)</a></li><li><a href="https://github.com/Looscid/Looscid" title="Go to GitHub" aria-label="Looscid on GitHub — https://github.com/Looscid/Looscid" target="_blank" rel="noopener noreferrer">Looscid on GitHub (external)</a></li><li><a href="https://www.youtube.com/@Looscid" title="Go to YouTube" aria-label="YouTube — https://www.youtube.com/@Looscid" target="_blank" rel="noopener noreferrer">YouTube (external)</a></li></ul><p>I have no email; general questions and feedback happen in the open.</p><p>Report a Dream, a person, a Circle or child safety in the <a href="/Looscid/Report/" title="Goes to Report">Report Center</a>. Reports are private: only you and the Looscid mods see them. My reports shows what happened to each one.</p><p>Found a bug? <a href="https://github.com/Looscid/Looscid/issues/new?labels=bug&amp;title=Bug%3A%20" title="Go to GitHub" target="_blank" rel="noopener noreferrer">Report a bug</a> on GitHub; GitHub asks you to log in.</p><p>Ideas, questions, or want to say hi? Join the Discord. Anything you write in #feedback turns into a GitHub issue by itself, and LooscidBOT answers with the link.</p><p>Already using Looscid? <a href="/Looscid/Feedback/" title="Goes to Feedback">Open Send Feedback</a> (Profile, More, Feedback) writes a GitHub issue for you.</p><p>See what others reported in <a href="https://github.com/Looscid/Looscid/issues" title="Go to GitHub" target="_blank" rel="noopener noreferrer">Looscid's GitHub issues</a>; everything is public.</p><p>Contact: <a href="/Looscid/help/contact/" title="Goes to Contact Us">Contact Us in the Help Center</a>.</p></div></section><section class="sf-col" aria-labelledby="sf-fine-heading"><button type="button" data-sf-toggle aria-expanded="false" aria-controls="sf-fine-body">The fine print</button><div id="sf-fine-body" hidden><h2 id="sf-fine-heading">The fine print</h2><p>The boring-but-important bits</p><ul><li><a href="/Looscid/Terms/" title="Goes to Terms">Terms</a></li><li><a href="/Looscid/Privacy/" title="Goes to Privacy">Privacy</a></li><li><a href="/Looscid/Legal/" title="Goes to Legal">Licenses</a></li><li><a href="/Looscid/Credits/" title="Goes to Credits">Credits</a></li><li><a href="/Looscid/status.html" title="Goes to the status page">Status</a></li></ul></div></section><section class="sf-col" aria-labelledby="sf-about-heading"><button type="button" data-sf-toggle aria-expanded="false" aria-controls="sf-about-body">About</button><div id="sf-about-body" hidden><h2 id="sf-about-heading">About</h2><p>How Looscid started and where it's going</p><ul><li><a href="/Looscid/About/" title="Goes to About">About Looscid</a></li><li><a href="/Looscid/changelog/" title="Goes to the changelog">Changelog</a></li><li><a href="/Looscid/More/Settings/Accessibility/" title="Goes to Accessibility">Accessibility</a></li></ul></div></section></div><p class="sf-bottom">Created by <a href="https://2three1y.github.io/" title="Go to Carter's website">2three1y</a></p></div><script>(function () { var f = document.currentScript.closest("footer"); f.addEventListener("click", function (e) { var b = e.target.closest("button[aria-controls]"); if (!b || !f.contains(b)) return; var p = document.getElementById(b.getAttribute("aria-controls")); if (!p || !f.contains(p)) return; var open = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", String(open)); p.hidden = !open; }); })();</script></footer>
-
+<footer><p>Created by <a href='https://2three1y.github.io/' rel='noopener noreferrer'>2three1y</a>.</p><ul><li><a href='/Looscid/Terms/'>Terms</a></li><li><a href='/Looscid/Privacy/'>Privacy</a></li><li><a href='/Looscid/help/'>Help Center</a></li><li><a href='/Looscid/changelog/'>Changelog</a></li><li><a href='https://github.com/Looscid/Looscid' rel='noopener noreferrer'>GitHub</a></li></ul></footer>
 <script>
-// Nov 9 2026: real checks, read only (GET). Rem is https://rem.thebntlovver.workers.dev (see js/net.js).
 (function () {
-  var REM = "https://rem.thebntlovver.workers.dev";
-  var busy = false;
-  function say(msg) {
-    var el = document.getElementById('status-live'); if (!el) return;
-    el.textContent = ''; clearTimeout(say.t1); clearTimeout(say.t2);
-    say.t1 = setTimeout(function () { el.textContent = msg; say.t2 = setTimeout(function () { if (el.textContent === msg) el.textContent = ''; }, 5000); }, 80);
-  }
-  function pill(id, ok, text) {
-    var el = document.getElementById(id);
-    el.className = 'status-pill ' + (ok === true ? 'operational' : ok === false ? 'outage' : '');
-    el.textContent = text;
-  }
-  function get(path) {
-    var t0 = Date.now(), ctl = window.AbortController ? new AbortController() : null;
+  var REM = 'https://rem.thebntlovver.workers.dev';
+  var LABEL = { operational: 'Operational', degraded: 'Degraded performance', partial_outage: 'Partial outage', major_outage: 'Major outage', maintenance: 'Under maintenance' };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function cap(s) { s = String(s || ''); return s.charAt(0).toUpperCase() + s.slice(1).replace(/_/g, ' '); }
+  function when(iso) { var d = new Date(iso); if (isNaN(d)) return String(iso); return d.toLocaleString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); }
+  function badge(state) { return el('span', 'badge b-' + state, LABEL[state] || cap(state)); }
+  function setLive(id, cls, text) { var b = document.getElementById(id); b.className = 'badge ' + cls; b.textContent = text; }
+  function probe(path) {
+    var ctl = window.AbortController ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
     return fetch(REM + path, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j && j.ok === true, j: j, ms: Date.now() - t0 }; }); })
-      .catch(function () { return { ok: false, ms: Date.now() - t0 }; })
-      .then(function (x) { clearTimeout(timer); return x; });
+      .then(function (r) { return r.json().then(function (j) { return r.ok && j && j.ok === true; }, function () { return false; }); })
+      .catch(function () { return false; })
+      .then(function (ok) { clearTimeout(timer); return ok; });
   }
-  function storageCheck() { var local = false, key = 'looscid-status-' + Date.now() + '-' + Math.random(); try { localStorage.setItem(key, key); local = localStorage.getItem(key) === key; localStorage.removeItem(key); } catch (e) {} return new Promise(function (resolve) { var done = false, db, timer; function finish(ok) { if (done) return; done = true; clearTimeout(timer); if (db) db.close(); try { if (window.indexedDB) indexedDB.deleteDatabase(key); } catch (e) {} resolve({ local: local, indexed: ok }); } timer = setTimeout(function () { finish(false); }, 4000); try { if (!window.indexedDB) return finish(false); var req = indexedDB.open(key, 1); req.onupgradeneeded = function () { req.result.createObjectStore('test'); }; req.onerror = req.onblocked = function () { finish(false); }; req.onsuccess = function () { db = req.result; if (done) { db.close(); indexedDB.deleteDatabase(key); return; } var tx = db.transaction('test', 'readwrite'), store = tx.objectStore('test'), matched = false; store.put(key, 'value'); var read = store.get('value'); read.onsuccess = function () { matched = read.result === key; }; tx.oncomplete = function () { finish(matched); }; tx.onerror = tx.onabort = function () { finish(false); }; }; } catch (e) { finish(false); } }); } function soundCheck() { return new Promise(function (resolve) { var c, done = false, timer; function finish(ok) { if (done) return; done = true; clearTimeout(timer); if (c && c.close) { try { c.close().catch(function () {}); } catch (e) {} } resolve(ok); } timer = setTimeout(function () { finish(false); }, 3000); try { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return finish(false); c = new AC(); if (c.state === 'running') return finish(true); if (!c.resume) return finish(false); c.resume().then(function () { finish(c.state === 'running'); }, function () { finish(false); }); } catch (e) { finish(false); } }); } function preference(id, feature, values) { var el = document.getElementById(id), result = ''; try { if (window.matchMedia) values.some(function (v) { if (window.matchMedia('(' + feature + ': ' + v + ')').matches) { result = v; return true; } return false; }); } catch (e) {} el.textContent = result ? 'Available: ' + result : 'Not available'; } function deviceAccessibility() { preference('st-motion', 'prefers-reduced-motion', ['reduce', 'no-preference']); preference('st-contrast', 'prefers-contrast', ['more', 'less', 'custom', 'no-preference']); var announcer = document.getElementById('status-live'); document.getElementById('st-announcer').textContent = announcer && announcer.getAttribute('aria-live') === 'polite' ? 'Available' : 'Not available'; } function check(spoken) {
-    if (busy) return; busy = true;
-    var btn = document.getElementById('check-again'); btn.textContent = 'Checking';
-    pill('st-rem', null, 'Checking'); pill('st-feed', null, 'Checking');
-    deviceAccessibility(); pill('st-storage', null, 'Checking'); pill('st-sounds', null, 'Checking'); Promise.all([get('/health'), get('/feed?limit=1'), storageCheck(), soundCheck()]).then(function (a) {
-      var h = a[0], f = a[1], storage = a[2], audio = a[3]; pill('st-storage', storage.local && storage.indexed, 'localStorage: ' + (storage.local ? 'working' : 'not working') + '; IndexedDB: ' + (storage.indexed ? 'working' : 'not working')); pill('st-sounds', audio, audio ? 'Web Audio started' : 'Web Audio could not start here');
-      pill('st-rem', h.ok, h.ok ? 'Up, answered in ' + h.ms + ' ms' : 'Not answering');
-      pill('st-feed', f.ok, f.ok ? 'Working' : 'Not working');
-      var all = h.ok && f.ok;
-      var box = document.getElementById('overall');
-      box.className = 'overall ' + (all ? 'all-good' : 'outage');
-      var text = all ? 'Rem is up. Dreams, likes and follows should work.'
-        : h.ok ? "Rem is up, but it couldn't hand out Dreams just now. Your feed might not load."
-        : "Rem didn't answer. Dreams, likes and follows might not save or load. It could also be your connection.";
-      document.getElementById('overall-text').textContent = text;
-      var when = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      document.getElementById('last-check').textContent = 'Last checked at ' + when + ', from this device.';
-      btn.textContent = 'Check again'; busy = false;
-      if (spoken) say(text);
+  function live() {
+    setLive('lc-api', 'b-checking', 'Checking');
+    setLive('lc-feed', 'b-checking', 'Checking');
+    Promise.all([probe('/health'), probe('/feed?limit=1')]).then(function (r) {
+      setLive('lc-api', r[0] ? 'b-operational' : 'b-major_outage', r[0] ? 'Answered' : 'Not answering');
+      setLive('lc-feed', r[1] ? 'b-operational' : 'b-major_outage', r[1] ? 'Answered' : 'Not answering');
+      document.getElementById('lc-time').textContent = 'Checked at ' + when(new Date().toISOString()) + '.';
     });
   }
-  document.getElementById('check-again').addEventListener('click', function () { check(true); });
-  check(false);
+  function render(d) {
+    var ov = document.getElementById('ov-text');
+    ov.textContent = d.overall === 'operational' ? 'All systems operational.' : (LABEL[d.overall] || cap(d.overall)) + '. Some parts of Looscid are not working as expected.';
+    document.getElementById('ov-upd').textContent = 'Last updated ' + when(d.updated) + '.';
+    var incs = d.incidents || [];
+    var open = incs.filter(function (i) { return i.state !== 'resolved'; });
+    var b = document.getElementById('banner');
+    if (open.length) {
+      var first = open[0];
+      b.className = 'banner b-' + first.impact;
+      b.textContent = '';
+      b.appendChild(el('strong', null, first.title));
+      b.appendChild(el('p', null, 'State: ' + cap(first.state) + '. Last update ' + when(first.updated) + '.'));
+      b.hidden = false;
+    } else { b.hidden = true; }
+    var ul = document.getElementById('components');
+    ul.textContent = '';
+    (d.components || []).forEach(function (c) {
+      var li = el('li', 'row');
+      var info = el('div');
+      info.appendChild(el('p', 'name', c.name));
+      info.appendChild(el('p', 'desc', c.description));
+      li.appendChild(info);
+      li.appendChild(badge(c.status));
+      ul.appendChild(li);
+    });
+    var box = document.getElementById('incidents');
+    box.textContent = '';
+    if (!incs.length) box.appendChild(el('p', 'plain', 'No incidents reported.'));
+    incs.forEach(function (i) {
+      var a = el('article', 'inc');
+      a.appendChild(el('h3', null, i.title));
+      a.appendChild(el('p', null, 'Status: ' + cap(i.state) + '. Started ' + when(i.started) + '. Last update ' + when(i.updated) + '.'));
+      a.appendChild(el('p', null, i.body));
+      box.appendChild(a);
+    });
+  }
+  fetch('status.json', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('status'); return r.json(); })
+    .then(render)
+    .catch(function () { document.getElementById('ov-text').textContent = 'Could not load the status data. Try again in a minute.'; });
+  document.getElementById('again').addEventListener('click', live);
+  live();
 })();
 </script>
-
 </body>
 </html>
