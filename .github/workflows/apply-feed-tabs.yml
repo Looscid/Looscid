@@ -1,0 +1,120 @@
+name: apply-feed-tabs
+
+on:
+  push:
+    branches: [restore-feed-tabs]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: restore-feed-tabs
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Apply feed tab edits
+        run: |
+          cat > /tmp/from.js <<'FROMEOF'
+// From: which networks the Local tab reads, and your area for it. A static menu (Round 8). Mastodon and Bluesky are not read yet.
+function FromMenu() {
+  useFeedTick();
+  const nets = Looscid.lcFedNets(), loc = Looscid.lcFedLocal ? Looscid.lcFedLocal() : null;
+  const [asking, setAsking] = useState(false);
+  const turnOn = function () {
+    if (!navigator.geolocation) { announce("Location is not available on this device."); return; }
+    setAsking(true);
+    navigator.geolocation.getCurrentPosition(function (p) { setAsking(false); Looscid.lcSetFedLocal({ on: true, g: Looscid.lcGeohash(p.coords.latitude, p.coords.longitude, 5) }); announce("Local is on. Dreams near your area show here."); },
+      function () { setAsking(false); announce("Couldn't get your area. Check location permission and try again."); }, { maximumAge: 600000, timeout: 15000 });
+  };
+  return lh('fieldset', { className: "lc-fed-nets lc-from" }, lh('legend', null, "From"),
+    LC_FED_NETS.filter(function (n) { return !n.soon; }).map(function (n) {
+      return lh('div', { key: n.id, className: "lc-chk-row" },
+        lh('input', { type: "checkbox", id: "from-net-" + n.id, checked: nets.indexOf(n.id) >= 0, onChange: function (e) { Looscid.lcSetFedNet(n.id, e.target.checked); } }),
+        lh('label', { htmlFor: "from-net-" + n.id }, n.label));
+    }),
+    loc ? lh('button', { type: "button", id: "local-off", className: "btn bgb lc-btn", onClick: function () { Looscid.lcSetFedLocal(null); announce("Local is off. Your area was removed from this device."); } }, "Turn off Local")
+      : lh('button', { type: "button", id: "local-on", className: "btn bgb lc-btn", "aria-disabled": asking ? "true" : undefined, onClick: asking ? undefined : turnOn }, asking ? "Asking for your location..." : "Turn on Local (Dreams near you)"));
+}
+FROMEOF
+          cat > /tmp/apply.mjs <<'JSEOF'
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+const CORE = "app/js/core.js", FEED = "app/js/feed.js", INDEX = "app/index.html";
+const rd = (p) => readFileSync(p, "utf8");
+function once(text, from, to, label) {
+  const n = text.split(from).length - 1;
+  if (n !== 1) throw new Error(label + ": expected 1 match, found " + n);
+  return text.replace(from, () => to);
+}
+function dropLines(text, pred, min, max, label) {
+  const lines = text.split("\n");
+  const keep = lines.filter((l) => !pred(l));
+  const n = lines.length - keep.length;
+  if (n < min || n > max) throw new Error(label + ": expected " + min + " to " + max + " lines, found " + n);
+  return keep.join("\n");
+}
+
+let core = rd(CORE);
+core = once(core, '  { id: "federated", label: "Federated", alias: ["federated", "fediverse", "network", "the network", "everyone"] },',
+  '  { id: "friends", label: "Friends", alias: ["friends", "friend", "mutuals", "mutual"] },\n  { id: "local", label: "Local", alias: ["local", "nearby", "around me", "around you"] },', "LC_FEEDS_BASE");
+core = dropLines(core, (l) => l.indexOf('if (Looscid.LC_FEED === "friends")') === 0, 1, 1, "friends redirect");
+core = once(core, '/^(local|popular|latest)$/.test(Looscid.LC_FEED)', '/^(popular|latest)$/.test(Looscid.LC_FEED)', "local redirect");
+core = dropLines(core, (l) => l.indexOf('try { localStorage.removeItem(LC_FED_LOCAL_KEY); }') >= 0, 1, 1, "fed local cleanup");
+core = dropLines(core, (l) => l.indexOf('Local (Dreams from around you) is gone from Federated') >= 0, 0, 1, "cleanup comment");
+{ const m = core.match(/const LOOSCID_BUILD = (\d+);/g) || []; if (m.length !== 1) throw new Error("LOOSCID_BUILD: found " + m.length);
+  core = core.replace(/const LOOSCID_BUILD = (\d+);/, (s, n) => "const LOOSCID_BUILD = " + (Number(n) + 1) + ";"); }
+
+let feed = rd(FEED);
+if (feed.indexOf("let list;") < 0) throw new Error("feed.js: let list; not found");
+if (feed.indexOf("function lcFeedVisible(tab, raw") < 0) throw new Error("feed.js: lcFeedVisible signature not found");
+feed = once(feed, '  const wantPub = tab === "federated" && nets.indexOf("nostr") >= 0 && !!Looscid.lcNostr;\n  const pubKey = wantPub ? "all" : "";',
+  '  const loc = (Looscid.lcFedLocal && Looscid.lcFedLocal()) || null; // Local: your rough area (a 5-letter geohash)\n  const wantPub = tab === "local" && !!loc && nets.indexOf("nostr") >= 0 && !!Looscid.lcNostr;\n  const pubKey = wantPub ? "g:" + loc.g : "";', "wantPub");
+feed = once(feed, '(tab === "for you" || (tab === "federated" && nets.indexOf("looscid") >= 0)) && !!Looscid.lcNet', 'tab === "for you" && !!Looscid.lcNet', "wantSrv");
+feed = once(feed, 'tab==="federated" && !nets.length ? "Pick at least one network in Settings, Customization, Feeds."', 'tab==="local" && !loc ? "Turn on Local in the From menu to see Dreams near you."', "empty state");
+feed = once(feed, 'if (tab === "federated") return lh(FederatedControls, { pubState: pubState, sortPick: sortPick });', 'if (tab === "local") return lh(\'div\', { className: "lc-feed-ctl" }, lh(FromMenu, null), sortPick("local"));', "FeedControls");
+feed = once(feed, '  else if (tab === "federated") {',
+  '  else if (tab === "friends") list = lcSortDreams(raw.filter(function (d) { return !!d.user && !!o.friends && o.friends.has(d.user.id); }), Looscid.lcFeedSort("following"));\n' +
+  '  else if (tab === "local") {\n    const near = Looscid.lcFedLocal ? Looscid.lcFedLocal() : null;\n    list = !near ? [] : lcSortDreams((o.pub || []).filter(function (d) { return !!d.g && String(d.g).indexOf(near.g.slice(0, 4)) === 0; }), "latest");\n  }\n' +
+  '  else if (tab === "federated") {', "lcFeedVisible");
+feed = once(feed, '})(window.Looscid = window.Looscid || {});', rd("/tmp/from.js") + '\n})(window.Looscid = window.Looscid || {});', "feed end");
+
+writeFileSync(CORE, core);
+writeFileSync(FEED, feed);
+console.log("Edited core.js and feed.js.");
+JSEOF
+          node /tmp/apply.mjs
+          node --check app/js/core.js
+          node --check app/js/feed.js
+          node .github/scripts/sync-release.mjs
+          node -e "const fs=require('fs'),c=require('crypto');const h='sha384-'+c.createHash('sha384').update(fs.readFileSync('app/js/feed.js')).digest('base64');const p='app/index.html';let s=fs.readFileSync(p,'utf8');const re=/(<script src=\"js\/feed\.js\?v=[^\"]*\" integrity=\")[^\"]*(\")/g;const n=(s.match(re)||[]).length;if(n!==1)throw new Error('feed.js script tag found '+n);s=s.replace(re,(m,a,b)=>a+h+b);fs.writeFileSync(p,s);console.log('feed.js SRI set to '+h);"
+
+      - name: Remove this one-shot workflow, commit and push
+        run: |
+          git config user.name "Carter"
+          git config user.email "2three1y@gmail.com"
+          git rm -f .github/workflows/apply-feed-tabs.yml
+          git add app/js/core.js app/js/feed.js app/index.html app/sw.js app/version.json
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 1; fi
+          git commit -m "Restore Friends & Local feed tabs, add static From menu"
+          git push origin HEAD:restore-feed-tabs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Open pull request to main
+        run: |
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head restore-feed-tabs --base main --json number --jq 'length')
+          if [ "$existing" = "0" ]; then
+            gh pr create --repo "$GITHUB_REPOSITORY" --base main --head restore-feed-tabs --title "Restore Friends & Local feed tabs, add static From menu" --body "Restores the Friends and Local feed tabs, removes Federated as a tab, and adds a static From menu for Local (networks and area). Applied by the one-shot apply-feed-tabs workflow; core.js and feed.js SRI hashes updated in index.html via sync-release."
+          else echo "A pull request is already open."; fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
