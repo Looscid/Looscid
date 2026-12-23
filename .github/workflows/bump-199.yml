@@ -12,37 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Only run while core.js is still at build 196
-        id: guard
-        run: |
-          if grep -q 'const LOOSCID_BUILD = 196;' app/js/core.js; then echo run=yes >> $GITHUB_OUTPUT; else echo run=no >> $GITHUB_OUTPUT; fi
-      - name: Apply build 199 edits
-        if: steps.guard.outputs.run == 'yes'
-        run: |
-          set -e
-          sed -i 's/const LOOSCID_BUILD = 196;/const LOOSCID_BUILD = 199;/' app/js/core.js
-          sed -i 's/const LOOSCID_VERSION = "2026.139.57";/const LOOSCID_VERSION = "2026.139.59";/' app/js/core.js
-          sed -i 's/const LOOSCID_CODENAME = "Welcome Mat";/const LOOSCID_CODENAME = "First Light";/' app/js/core.js
-          sed -i 's/const LOOSCID_ROUND = "Round 7.52";/const LOOSCID_ROUND = "Round 7.54";/' app/js/core.js
-          grep -q 'const LOOSCID_BUILD = 199;' app/js/core.js
-          grep -q 'const LOOSCID_VERSION = "2026.139.59";' app/js/core.js
-          grep -q 'const LOOSCID_CODENAME = "First Light";' app/js/core.js
-          grep -q 'const LOOSCID_ROUND = "Round 7.54";' app/js/core.js
       - uses: actions/setup-node@v4
-        if: steps.guard.outputs.run == 'yes'
         with:
           node-version: 20
-      - name: Sync version.json, index.html and sw.js from core.js
-        if: steps.guard.outputs.run == 'yes'
-        run: node .github/scripts/sync-release.mjs
-      - name: Remove the temporary patch workflow and this one-shot workflow
-        if: steps.guard.outputs.run == 'yes'
-        run: rm -f .github/workflows/apply-patch.yml .github/workflows/bump-199.yml
-      - name: Commit and push to main
-        if: steps.guard.outputs.run == 'yes'
+      - name: Bump core.js from build 198 to 199, sync release, self-delete, push
         run: |
+          set -e
+          sed -i 's/const LOOSCID_BUILD = 198;/const LOOSCID_BUILD = 199;/' app/js/core.js
+          node .github/scripts/sync-release.mjs
+          rm -f .github/workflows/bump-199.yml
           git config user.name "Carter"
           git config user.email "2three1y@gmail.com"
-          git add -A app .github/workflows
-          git commit -m "Bump PWA to Build 199 & cleanup patch workflow" || echo "Nothing to commit"
+          git commit -am "Bump PWA to Build 199 & sync release"
           git push origin HEAD:main
