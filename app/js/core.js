@@ -5203,7 +5203,7 @@ Looscid.LOOSCID_SLOGAN = LOOSCID_SLOGAN;
    version.json at the site root carries the same numbers; the update check compares its build. */
 const LOOSCID_VERSION = "2026.139.59";
 Looscid.LOOSCID_VERSION = LOOSCID_VERSION;
-const LOOSCID_BUILD = 198;
+const LOOSCID_BUILD = 199;
 Looscid.LOOSCID_BUILD = LOOSCID_BUILD;
 /* Round 7.41 (Carter, Oct 26 2026: "not corpo shit"): every Round gets a codename. Round 7.42: every build has one, back to
    build 136. Set the next one here and in the new LC_VERSION_HISTORY entry (its codename field), version.json ("codename")

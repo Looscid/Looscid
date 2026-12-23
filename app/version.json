@@ -2,7 +2,7 @@
   "app": "Looscid",
   "branch": "main",
   "version": "2026.139.59",
-  "build": 198,
+  "build": 199,
   "features": 139,
   "fixes": 57,
   "builds_without_fixes": 139,
@@ -10,5 +10,5 @@
   "title": "Round 7.54",
   "codename": "First Light",
   "notes": "I moved follows to Rem, added Dream controls and updated the Help Center.",
-  "label": "First Light: Looscid 2026.139.59 (198)"
+  "label": "First Light: Looscid 2026.139.59 (199)"
 }
