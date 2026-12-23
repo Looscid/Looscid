@@ -2,6 +2,12 @@ name: Apply labs commandbar patch
 
 on:
   workflow_dispatch:
+    inputs:
+      branch-cleanup:
+        type: string
+        required: false
+        default: ""
+        description: "Comma-separated list of branches to delete"
 
 permissions:
   contents: write
@@ -66,6 +72,24 @@ jobs:
 
       - name: Syntax check core.js
         run: node --check app/js/core.js
+
+      - name: Delete requested branches
+        if: ${{ inputs.branch-cleanup != '' }}
+        env:
+          BRANCHES: ${{ inputs.branch-cleanup }}
+        run: |
+          IFS=',' read -ra LIST <<< "$BRANCHES"
+          for raw in "${LIST[@]}"; do
+            b=$(echo "$raw" | xargs)
+            case "$b" in
+              "") continue ;;
+              main|labs-commandbar|HEAD)
+                echo "Refusing to delete protected branch: $b"
+                exit 1 ;;
+            esac
+            echo "Deleting branch: $b"
+            git push origin --delete "$b"
+          done
 
       - name: Sync release (SRI hashes)
         run: node .github/scripts/sync-release.mjs
