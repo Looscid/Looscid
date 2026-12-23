@@ -70,8 +70,52 @@ jobs:
           EOF
           node /tmp/apply-registry.mjs
 
-      - name: Syntax check core.js
-        run: node --check app/js/core.js
+      - name: Apply Commandbar visibility gate (Phase 1)
+        run: |
+          cat > /tmp/apply-gate.mjs <<'EOF'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const NL = String.fromCharCode(10);
+          function patchFile(file, pairs) {
+            let src = readFileSync(file, 'utf8');
+            for (const [oldS, newS] of pairs) {
+              const n = src.split(oldS).length - 1;
+              if (n !== 1) { console.error('Anchor found ' + n + ' times in ' + file + ': ' + oldS.slice(0, 80)); process.exit(1); }
+              src = src.split(oldS).join(newS);
+            }
+            writeFileSync(file, src);
+            console.log('Patched ' + file + ' (' + pairs.length + ' edits)');
+          }
+          patchFile('app/js/core.js', [
+            ['Looscid.LC_OPEN_CMD = null; // set by App: opens Commandbar',
+             'Looscid.LC_OPEN_CMD = null; // set by App: opens Commandbar' + NL +
+             '// Commandbar is off until turned on in Labs. Stored on this device only.' + NL +
+             'Looscid.lcCmdOn = function () { try { return localStorage.getItem("looscid-labs-cmdbar") === "1"; } catch (e) { return false; } };'],
+            ['if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { e.preventDefault();',
+             'if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { if (!Looscid.lcCmdOn()) return; e.preventDefault();'],
+            ['cmdOpen && lh(CommandBar, {',
+             'cmdOpen && Looscid.lcCmdOn() && lh(CommandBar, {'],
+            ['const openCmd = (prefill) => {' + NL + '    if (showWelcome) return;',
+             'const openCmd = (prefill) => {' + NL + '    if (showWelcome) return;' + NL + '    if (!Looscid.lcCmdOn()) return;'],
+            ['id:"more-open-cmd", className:"lc-more-profile", onClick:',
+             'id:"more-open-cmd", className:"lc-more-profile", hidden: !Looscid.lcCmdOn(), onClick:'],
+          ]);
+          patchFile('app/js/more.js', [
+            [`function LabsSettings({ navigate }) {`,
+             'function LcCmdBarLabsSwitch() {' + NL +
+             '  const [on, setOn] = React.useState(Looscid.lcCmdOn());' + NL +
+             '  return lh(A11ySwitch, { id: "lc-labs-cmdbar", label: "Commandbar visibility", desc: "Off by default. When off, the Commandbar, its button and Ctrl or Cmd plus K are all hidden.", on: on,' + NL +
+             '    onToggle: function () { const v = !on; try { localStorage.setItem("looscid-labs-cmdbar", v ? "1" : "0"); } catch (e) {} setOn(v); announce("Commandbar visibility: " + (v ? "on" : "off") + "."); } });' + NL +
+             '}' + NL + 'function LabsSettings({ navigate }) {'],
+            [`lh('h2', { className: "slbl", id: "lc-soon-h" }, "Coming soon"),`,
+             'lh(LcCmdBarLabsSwitch, null),' + NL + '      lh(\'h2\', { className: "slbl", id: "lc-soon-h" }, "Coming soon"),'],
+          ]);
+          EOF
+          node /tmp/apply-gate.mjs
+
+      - name: Syntax check core.js and more.js
+        run: |
+          node --check app/js/core.js
+          node --check app/js/more.js
 
       - name: Delete requested branches
         if: ${{ inputs.branch-cleanup != '' }}
@@ -103,6 +147,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "No changes to commit"
           else
-            git commit -m "feat(labs): register More items as Commandbar commands; sync SRI [skip ci]"
+            git commit -m "feat(labs): Commandbar visibility gate in Labs (default off); sync SRI [skip ci]"
             git push origin labs-commandbar
           fi
