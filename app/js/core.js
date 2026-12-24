@@ -1955,12 +1955,12 @@ const LC_RESET_G = {
   cats: { l: "Category order", items: function () { return [{ id: "catOrder", l: "Category order and hidden categories on Messages and Alerts", run: lcLsDel(["looscid_msg_cat_order", "looscid_msg_cat_hidden", "looscid_alert_cat_order", "looscid_alert_cat_hidden"], "looscid:cats") }]; } },
   perm: { l: "Permissions", items: function () { return lcResetKeyItems("perm").concat([{ id: "audCustom", l: "Custom audience lists", run: function () { try { Object.keys(localStorage).filter(function (k) { return k.indexOf("looscid_aud_custom_perm_") === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} window.dispatchEvent(new CustomEvent("looscid:aud")); } }]); } },
   pchats: { l: "Chats", items: function () { return lcResetKeyItems("pchats"); } },
-  pcherry: { l: "What Cherry can see", items: function () { return lcResetKeyItems("pcherry"); } },
+  pcherry: { l: "What Noctis can see", items: function () { return lcResetKeyItems("pcherry"); } },
   pmedia: { l: "Media and content", items: function () { return lcResetKeyItems("pmedia"); } },
   blocked: { l: "Blocked", items: function () { return [["dreamers", "Blocked Dreamors"], ["circles", "Blocked Circles"], ["words", "Blocked words"]].map(function (x) { return { id: "bl_" + x[0], l: x[1], run: function () { lcBlockedSet(x[0], []); } }; }); } },
   filters: { l: "Muted words and content warnings", items: function () { return lcResetKeyItems("filters"); } },
-  ai: { l: "Cherry settings", items: function () { return lcResetKeyItems("ai").concat([{ id: "habits", l: "Learn from my habits, and what Cherry learned", run: function () { lcLsDel(["looscid_habits"])(); if (Looscid.LC_SET_PREFS) Looscid.LC_SET_PREFS(function (p) { return Object.assign({}, p, { cherry: {} }); }); } }]); } },
-  cherry: { l: "Cherry on or off, model and Commandbar answers", items: function () { return [{ id: "aiPrefs", l: "Cherry on or off, model and Commandbar answers", run: lcLsDel([AI_PREFS_KEY], "looscid:llm") }]; } },
+  ai: { l: "Noctis settings", items: function () { return lcResetKeyItems("ai").concat([{ id: "habits", l: "Learn from my habits, and what Noctis learned", run: function () { lcLsDel(["looscid_habits"])(); if (Looscid.LC_SET_PREFS) Looscid.LC_SET_PREFS(function (p) { return Object.assign({}, p, { cherry: {} }); }); } }]); } },
+  cherry: { l: "Noctis on or off, model and Commandbar answers", items: function () { return [{ id: "aiPrefs", l: "Noctis on or off, model and Commandbar answers", run: lcLsDel([AI_PREFS_KEY], "looscid:llm") }]; } },
   apps: { l: "App settings", items: function () { return [["Insomnia", ["insomnia-os:volume", "insomnia-os:muted", "insomnia-os:mix"]], ["Desktop", ["looscid:volume", "looscid:muted", "looscid:key_sounds", "looscid:beat_genre"]], ["Kernel", ["nexos-real-sound"]]].map(function (x) { return { id: "app_" + x[0].toLowerCase(), l: x[0] + " settings", run: function () { lcLsDel(x[1])(); } }; }); } },
   keyboard: { l: "Keyboard", items: function () { return lcResetKeyItems("keyboard"); } },
   drafts: { l: "Drafts and history", items: function () { return [{ id: "drafts", l: "Saved drafts", run: lcLsDel([DRAFTS_KEY]) }, { id: "autosave", l: "Autosaved text in New Dream", run: lcLsDel([LC_AUTOSAVE_KEY]) }, { id: "cmdlog", l: "Commandbar history", run: lcLsDel([LC_CMD_LOG_KEY], "looscid:cmdlog") }]; } },
@@ -2198,8 +2198,8 @@ const LC_FIND_STATIC = [
   { l: "Blocked Circles", w: "block circle blocked circles", page: "settings_privacy", priv: "blocked", privTab: "circles", focus: "priv-bl-tab-circles", where: "Settings, Privacy & Security, Blocked and muted" },
   { l: "Clear Not interested", w: "not interested hidden dreams show less see less reset feed", page: "settings_privacy", priv: "notint", focus: "ni-clear", where: "Settings, Privacy & Security, Not interested" },
   { l: "Blocked words", w: "block word blocked words hide words everywhere", page: "settings_privacy", priv: "blocked", privTab: "words", focus: "priv-bl-words-in", where: "Settings, Privacy & Security, Blocked and muted" },
-  { l: "Forget what Cherry knows about my media", w: "cherry forget media", page: "settings_privacy", priv: "pcherry", focus: "priv-cherry-forget", where: "Settings, Privacy & Security, What Cherry can see" },
-  { l: "Forget what Cherry knows about my media", w: "cherry forget media", page: "settings_ai_cherry", focus: "priv-cherry-forget", where: "Settings, Customization, Cherry, Cherry" },
+  { l: "Forget what Noctis knows about my media", w: "cherry forget media", page: "settings_privacy", priv: "pcherry", focus: "priv-cherry-forget", where: "Settings, Privacy & Security, What Noctis can see" },
+  { l: "Forget what Noctis knows about my media", w: "cherry forget media", page: "settings_ai_cherry", focus: "priv-cherry-forget", where: "Settings, Customization, Noctis, Noctis" },
   { l: "Customization", w: "customizability themes feeds dreaming posting media tabs", page: "settings_customizability", where: "Settings" },
   // Round 7.16 (#216): what moved here from above the feeds
   { l: "Show following, Networks and Feed tabs", w: "show following for you networks federated nostr pin a tab feed tabs pinned tabs", page: "settings_cz_feeds", focus: "fy-show-following", where: "Settings, Customization, Feeds" },
@@ -2223,14 +2223,14 @@ const LC_FIND_STATIC = [
   { l: "Your data", w: "your data download and back up backup back up my settings export import download data stored delete", page: "settings_backup", where: "Settings, LooscidID" },
   { l: "What's stored on this device", w: "data stored local storage this device what kinds", page: "settings_backup", focus: "bk-store-h", where: "Settings, LooscidID, Your data" },
   { l: "Delete local data", w: "delete erase wipe local data start fresh", page: "settings_backup", focus: "bk-del-h", where: "Settings, LooscidID, Your data" },
-  { l: "Cherry", w: "intelligence ai cherry assistant artificial intelligence", page: "settings_intelligence", where: "Settings, Customization" },
-  { l: "Cherry on or off", w: "ai cherry turn on off enable disable assistant opt in", page: "settings_ai_cherry", focus: "ai-on", where: "Settings, Cherry, Cherry" },
-  { l: "Learn from my habits", w: "ai cherry habits habit learning tips clear", page: "settings_ai_cherry", focus: "ai-habits", where: "Settings, Cherry, Cherry" },
-  { l: "Cherry model", w: "ai model on-device download qwen gemma phi webllm llm", page: "settings_ai_model", focus: "cherry-model", where: "Settings, Cherry, Cherry model" },
-  { l: "Cherry answers in Commandbar", w: "ai Commandbar terminal answers cherry", page: "settings_ai_cmd", focus: "ai-cmd", where: "Settings, Cherry, Commandbar" },
-  { l: "Save chats in Your History", w: "ai cherry memory history chats save keep delete all chats forget", page: "settings_ai_memory", focus: "ai-keep", where: "Settings, Cherry, Memory" },
-  { l: "Cherry tools", w: "ai cherry tools allowed permissions can do actions", page: "settings_ai_tools", focus: "ai-tool-settings", where: "Settings, Cherry, Tools" },
-  { l: "What Cherry did", w: "ai cherry what cherry did audit log actions undo history", page: "settings_ai_audit", where: "Settings, Cherry, What Cherry did" },
+  { l: "Noctis", w: "intelligence ai cherry assistant artificial intelligence", page: "settings_intelligence", where: "Settings, Customization" },
+  { l: "Noctis on or off", w: "ai cherry turn on off enable disable assistant opt in", page: "settings_ai_cherry", focus: "ai-on", where: "Settings, Noctis, Noctis" },
+  { l: "Learn from my habits", w: "ai cherry habits habit learning tips clear", page: "settings_ai_cherry", focus: "ai-habits", where: "Settings, Noctis, Noctis" },
+  { l: "Noctis model", w: "ai model on-device download qwen gemma phi webllm llm", page: "settings_ai_model", focus: "cherry-model", where: "Settings, Noctis, Noctis model" },
+  { l: "Noctis answers in Commandbar", w: "ai Commandbar terminal answers cherry", page: "settings_ai_cmd", focus: "ai-cmd", where: "Settings, Noctis, Commandbar" },
+  { l: "Save chats in Your History", w: "ai cherry memory history chats save keep delete all chats forget", page: "settings_ai_memory", focus: "ai-keep", where: "Settings, Noctis, Memory" },
+  { l: "Noctis tools", w: "ai cherry tools allowed permissions can do actions", page: "settings_ai_tools", focus: "ai-tool-settings", where: "Settings, Noctis, Tools" },
+  { l: "What Noctis did", w: "ai cherry what cherry did audit log actions undo history", page: "settings_ai_audit", where: "Settings, Noctis, What Noctis did" },
   { l: "Light mode", w: "theme colors colours dark light appearance", page: "settings_cz_theme", focus: "cz-theme", where: "Settings, Customization, Appearance" },
   { l: "Menu button position", w: "menu top bottom one handed position", page: "settings_cz_menu", focus: "cz-menupos", where: "Settings, Customization, Menu" },
   { l: "Menu Close buttons", w: "menu close button top bottom", page: "settings_cz_menu", focus: "cz-topclose", where: "Settings, Customization, Menu" },
@@ -2275,7 +2275,7 @@ function lcSettingIndex() {
       priv: sp[0] === "settings_privacy" ? (d.s === "filters" ? "blocked" : d.s === "pchats" ? undefined : d.s) : undefined, privTab: d.s === "filters" ? "words" : undefined });
     // Nov 9 2026 (Carter: the same setting can live in 2 places): What Cherry can see is also on Cherry's own screen. Same
     // switch, same saved choice, so Search lists both places.
-    if (d.s === "pcherry") out.push({ l: d.l, w: (d.al || []).join(" ") + " cherry privacy", where: "Settings, Customization, Cherry, Cherry", page: "settings_ai_cherry", focus: id });
+    if (d.s === "pcherry") out.push({ l: d.l, w: (d.al || []).join(" ") + " cherry privacy", where: "Settings, Customization, Noctis, Noctis", page: "settings_ai_cherry", focus: id });
   });
   // NexOS apps (round 5): each opens inside Looscid.
   LC_NEXOS_APPS.forEach(function (a) { out.push({ l: a.name, w: "app apps nexos " + a.id + " " + a.sub, where: "Apps", page: "nexos_app", data: a }); });
@@ -2286,7 +2286,7 @@ function lcSettingIndex() {
   // Round 7.37 (#175): every page and sub-page is a result too (Vision, Appearance, Speech, Blocked...), with its path.
   const pageGroups = [["Settings, Accessibility", LC_A11Y_CATS.filter(function (c) { return !c.hide; })],
     ["Settings, Customization", (Looscid.LC_CZ_CATS || []).filter(function (c) { return /^settings_cz_(theme|feeds|menu|posting|media)$/.test(c.page); })],
-    ["Settings, Cherry", Looscid.LC_AI_CATS || []], ["Settings, Earcons", LC_AUDIO_CATS]];
+    ["Settings, Noctis", Looscid.LC_AI_CATS || []], ["Settings, Earcons", LC_AUDIO_CATS]];
   pageGroups.forEach(function (g) { g[1].forEach(function (c) {
     if (out.some(function (e) { return e.page === c.page && !e.focus && !e.tab && e.l === c.l; })) return;
     out.push({ l: c.l, w: (c.sub || "") + " " + (c.old || ""), where: g[0], page: c.page }); }); });
@@ -2309,7 +2309,7 @@ const LC_SET_SYN = { notification: "alerts", notifications: "alerts", push: "ale
 function lcIosWhere(w) {
   let s = String(w || "");
   s = s.replace(/^Settings, (Privacy|Security)(?! &)/, "Settings, Privacy & Security") // Nov 8 2026: one Privacy & Security screen
-    .replace(/^Settings, Customizability/, "Settings, Customization").replace(/^Settings, Intelligence/, "Settings, Cherry")
+    .replace(/^Settings, Customizability/, "Settings, Customization").replace(/^Settings, Intelligence/, "Settings, Noctis")
     .replace(/^Settings, Customization, Theme and colors/, "Settings, Customization, Appearance").replace(/^Settings, Customization, Feeds and home/, "Settings, Customization, Feeds")
     // Nov 9 2026 (Carter approved item 10): Media is "Media and translation" again, so it doesn't read like Privacy & Security's Media and content.
     .replace(/^Settings, Customization, Media(?! and translation)/, "Settings, Customization, Media and translation")
@@ -2319,7 +2319,7 @@ function lcIosWhere(w) {
     .replace(/^Settings, Tab Bar/, "Settings, Customization, Tab Bar").replace(/^Settings, Profile Tabs/, "Settings, Customization, Profile Tabs")
     .replace(/^About Looscid/, "Settings, General, About").replace(/^Alerts tab, Messages/, "Settings, Chats").replace(/^Alerts tab, Alerts settings/, "Settings, Alerts").replace(/^Alerts tab$/, "Settings")
     // Nov 8 2026 (Carter): Cherry's settings moved into Customization, and Chats' one setting lives in Privacy & Security.
-    .replace(/^Settings, Cherry/, "Settings, Customization, Cherry").replace(/^Settings, Chats/, "Settings, Privacy & Security, Chats");
+    .replace(/^Settings, (Cherry|Noctis)/, "Settings, Customization, Noctis").replace(/^Settings, Chats/, "Settings, Privacy & Security, Chats");
   return s;
 }
 Looscid.lcIosWhere = lcIosWhere;
@@ -2778,7 +2778,7 @@ function setWelcomeSeen() { try { localStorage.setItem(WELCOME_KEY,"true"); } ca
 
 /* --- MULTI-AI CONFIG ------------------------------------------------------ */
 const AI_PROVIDERS = [
-  {id:"cherry",   name:"Cherry",   icon:"Cherry", desc:"Looscid's own AI — best for Dreams", default:true},
+  {id:"cherry",   name:"Noctis",   icon:"Cherry", desc:"Looscid's own AI — best for Dreams", default:true},
   {id:"claude",   name:"Claude",   icon:"🟠", desc:"Deep reasoning and writing"},
   {id:"chatgpt",  name:"ChatGPT",  icon:"🟢", desc:"Creative and conversational"},
   {id:"gemini",   name:"Gemini",   icon:"🔵", desc:"Search and real-time info"},
@@ -2816,8 +2816,8 @@ function getPredictions() {
     const avgHour = Math.round(recentTimes.reduce((a,b)=>a+b,0)/recentTimes.length);
     if (Math.abs(hour - avgHour) <= 2) preds.push("It looks like this is your usual Dream time Ready to share something?");
   }
-  if (h.openCherry && h.openCherry.count >= 5) preds.push("Cherry is here whenever you need a thought partner");
-  if (h.likeDream && h.likeDream.count >= 10) preds.push("You've been active today! Cherry noticed you love Dreams about " + (h.likeDream.meta.slice(-3).join(", ")||"consciousness") + ".");
+  if (h.openCherry && h.openCherry.count >= 5) preds.push("Noctis is here whenever you need a thought partner");
+  if (h.likeDream && h.likeDream.count >= 10) preds.push("You've been active today! Noctis noticed you love Dreams about " + (h.likeDream.meta.slice(-3).join(", ")||"consciousness") + ".");
   return preds;
 }
 /* --- SMART SPELLING & GRAMMAR -------------------------------------------- */
@@ -2872,9 +2872,9 @@ function HabitInsightCard({ onDismiss }) {
   if (!preds.length) return null;
   return React.createElement('div', {className:"insight-card"},
     React.createElement('div', {style:{display:"flex",alignItems:"flex-start",gap:10}},
-      React.createElement('div', {style:{fontSize:22,flexShrink:0}}, "Cherry"),
+      React.createElement('div', {style:{fontSize:22,flexShrink:0}}, "Noctis"),
       React.createElement('div', {style:{flex:1}},
-        React.createElement('div', {style:{fontWeight:700,fontSize:13,marginBottom:4}}, "Cherry noticed"),
+        React.createElement('div', {style:{fontWeight:700,fontSize:13,marginBottom:4}}, "Noctis noticed"),
         React.createElement('div', {style:{fontSize:12,color:"var(--tx2)",lineHeight:1.55}}, preds[0])
       ),
       React.createElement('button', {style:{background:"none",border:"none",color:"var(--tx3)",cursor:"pointer",fontSize:16,padding:2}, onClick:onDismiss, 'aria-label':"Dismiss"}, "×")
@@ -3092,7 +3092,7 @@ function lcWelcomeFor(rel) {
 }
 Looscid.lcWelcomeFor = lcWelcomeFor;
 /* Part 40 (#67, #69; 2three1y Oct 12: "add the link ideas"): every More item is a link to its own page, titled
-   "<Name> - <SLOGAN>" like "Cherry - DO IT YOUR WAY". Settings is "Settings - Adjust your life". Items without a decided
+   "<Name> - <SLOGAN>" like "Noctis - DO IT YOUR WAY". Settings is "Settings - Adjust your life". Items without a decided
    slogan use the name alone. Help stays the pop-up menu 2three1y asked for on Oct 11 (#71). The sections are built
    here once, so the More menu and each More page list exactly the same items. */
 const LC_MORE_SLOGANS = { cherry: "DO IT YOUR WAY", settings: "Adjust your life" };
@@ -3105,10 +3105,10 @@ function lcMoreSections(o) {
   const onClose = o.onClose || function () {}, navigate = o.navigate, goRoot = o.goRoot;
   const unreadNotifs = o.unreadNotifs || 0, unreadMsgs = o.unreadMsgs || 0, totalAlerts = unreadNotifs + unreadMsgs;
   return [
-    { id:"cherry", emoji:"Cherry", label:"Cherry", items:[
+    { id:"cherry", emoji:"Cherry", label:"Noctis", items:[
       lcAiOn()
-        ? { icon:"Cherry", label:"Open Cherry",     sub:"Cherry - DO IT YOUR WAY", special:"cherry", action(){onClose();goRoot("cherry");} }
-        : { icon:"Cherry", label:"Turn on Cherry",  sub:"Cherry is off. Opens Cherry settings, in Customization", action(){onClose();navigate("settings_ai_cherry");} },
+        ? { icon:"Cherry", label:"Open Noctis",     sub:"Noctis - DO IT YOUR WAY", special:"cherry", action(){onClose();goRoot("cherry");} }
+        : { icon:"Cherry", label:"Turn on Noctis",  sub:"Noctis is off. Opens Noctis settings, in Customization", action(){onClose();navigate("settings_ai_cherry");} },
     ]},
     // Round 7.16 (#216, Carter said yes Oct 25 2026): the Discover page (Discover, Circles, Lists) is gone. Discover is its tab,
     // Lists is in your profile's More, and Circles is its own item, opening Circles directly.
@@ -3153,7 +3153,7 @@ function lcMoreSections(o) {
       // file, Rem, devices and Security checkup are in Privacy & Security now (the row above).
       { id:"general", grp:"gen", icon:"Settings", label:"General", sub:"Language, time and region", action(){onClose();navigate("settings_general");} },
       { id:"helpcenter", grp:"help", icon:"Help", label:"Help Center", sub:"Guides and answers", action(){onClose();navigate("helpcenter");} },
-      { id:"help-cherry", grp:"help", icon:"Cherry", label:"Cherry", sub:"Looscid's own AI, in Customization", action(){onClose();navigate("cherry");} },
+      { id:"help-cherry", grp:"help", icon:"Cherry", label:"Noctis", sub:"Looscid's own AI, in Customization", action(){onClose();navigate("cherry");} },
       { id:"help-circles", grp:"help", icon:"Help", label:"Circles", sub:"The Circles you own and are in", action(){onClose();navigate("groups");} },
       { id:"help-reports", grp:"help", icon:"Help", label:"Reports", sub:"Report a Dream, a person, a Circle or child safety, and see ur reports", action(){onClose();navigate("report_center");} },
       { id:"help-commandbar", grp:"help", icon:"Commands", label:"Commandbar", sub:"Run commands and see their output", action(){onClose();setTimeout(function(){if(Looscid.LC_OPEN_CMD)Looscid.LC_OPEN_CMD();},60);} },
@@ -3170,7 +3170,7 @@ function lcMoreSections(o) {
     // Build 150 (#71, 2three1y 4:36 PM Oct 11): Help is a real pop-up menu button (aria-haspopup="menu"), last in More.
     // It holds Help Center and Commands; Commands is no longer its own section. Actions, so a menu, not a value picker.
     { id:"help", emoji:"Help", label:"Help", menu:true, items:[
-      { icon:"Help", label:"Help Center", sub:"Getting started, commands, Cherry, earcons, accessibility, backup, and how to get help", action(){onClose();navigate("helpcenter");} },
+      { icon:"Help", label:"Help Center", sub:"Getting started, commands, Noctis, earcons, accessibility, backup, and how to get help", action(){onClose();navigate("helpcenter");} },
       // Nov 8 2026: Looscid's own issue tracker lives in the Help Center (js/issues.js); this opens its article.
       { icon:"Help", label:"Report a problem", sub:"Report a bug or an idea, and agree or disagree with other reports", action(){onClose();Looscid.LC_HELP_NEXT = { kind: "art", id: "report-a-problem" };navigate("helpcenter");} },
       // Nov 8 2026: the Report Center, every report u made and its status.
@@ -3314,9 +3314,9 @@ Looscid.LcMorePage = LcMorePage;
    Settings Order. LooscidID always stays first, and Help Center and Logout always stay last (Round 7.38). */
 const LC_SET_GRP_FOOT = {
   talk: "How Looscid tells you about new Dreams, replies and chats, and the earcons it plays.",
-  you: "How Looscid works with your screen reader, how it looks, who can reach you, and Cherry, your assistant on this device.",
+  you: "How Looscid works with your screen reader, how it looks, who can reach you, and Noctis, your assistant on this device.",
   gen: "About, Updates, Keyboard, Your data, Labs, Commandbar and Reset.",
-  help: "Guides for getting started, commands, Cherry, earcons and accessibility, and how to get help.",
+  help: "Guides for getting started, commands, Noctis, earcons and accessibility, and how to get help.",
 };
 // Our own line icons (the Ic set) on small colored tiles, iOS-style. Decoration only (aria-hidden).
 const LC_SET_ICON = {"alerts": "Bell", "chats": "Cmt", "earcons": "Vol", "accessibility": "Eye", "customization": "Font", "privacy": "Lock", "cherry": "HrtF", "general": "Dots", "helpcenter": "Srch"};
@@ -4589,10 +4589,10 @@ const LC_SECTIONS = {
   // Nov 9 2026 (Carter, 9:36 PM: Privacy split into My profile, Chats and Cherry and my stuff): Chats is right on the
   // Privacy & Security screen, and What Cherry can see is its own page there AND a section on Cherry's screen (same switches).
   pchats: { t: "Chats", d: "Who can message you, and what they see when you're chatting.", where: "Settings, Privacy & Security", al: ["chats", "chat privacy", "messages", "dms"] },
-  pcherry: { t: "What Cherry can see", d: "Cherry runs on this device and never sends anything anywhere. Everything here is off until you turn it on.", where: "Settings, Privacy & Security", al: ["what cherry can see", "cherry privacy", "cherry and my privacy", "cherry media"] },
+  pcherry: { t: "What Noctis can see", d: "Noctis runs on this device and never sends anything anywhere. Everything here is off until you turn it on.", where: "Settings, Privacy & Security", al: ["what cherry can see", "cherry privacy", "cherry and my privacy", "cherry media"] },
   pmedia: { t: "Media and content", d: "Who can save and reshare your media, screenshots, blur and photo details.", where: "Settings, Privacy & Security", al: ["media and content", "media privacy", "exif", "screenshots"] },
   keyboard: { t: "Keyboard", d: "Built-in keys and your own shortcuts.", where: "Settings, General, Keyboard", al: ["keyboard", "shortcuts", "keyboard shortcuts"] },
-  ai: { t: "Cherry", d: "Cherry, Looscid's on-device assistant.", where: "Settings, Cherry, Cherry", al: ["cherry", "ai", "intelligence"] },
+  ai: { t: "Noctis", d: "Cherry, Looscid's on-device assistant.", where: "Settings, Noctis, Noctis", al: ["cherry", "ai", "intelligence"] },
   clock: { t: "Time format", d: "Clock times as 12-hour or 24-hour.", where: "Settings, Customization, Appearance", al: ["time format", "clock", "clock format"] },
   uschar: { t: "Heading character", d: "The character around headings, buttons, tabs and links.", where: "Settings, Customization, Appearance", al: ["heading character", "decoration", "robot", "unspeakable"] },
 };
@@ -4676,7 +4676,7 @@ const LC_SET = [
   { k: "ttsVoice", s: "sr_speech", l: "Read-aloud voice", t: "voice", d: "", al: ["read aloud voice", "voice"] },
   { k: "ttsRate", s: "sr_speech", l: "Read-aloud rate", t: "range", d: 100, min: 50, max: 200, step: 10, unit: "percent", al: ["read aloud rate", "speech rate", "rate"] },
   { k: "ttsPitch", s: "sr_speech", l: "Read-aloud pitch", t: "range", d: 100, min: 50, max: 150, step: 10, unit: "percent", al: ["read aloud pitch", "voice pitch"] },
-  { k: "cherryAloud", s: "ai", l: "Read Cherry's answers aloud", t: "bool", d: false, al: ["read cherry aloud", "cherry aloud", "cherry read aloud"],
+  { k: "cherryAloud", s: "ai", l: "Read Noctis's answers aloud", t: "bool", d: false, al: ["read cherry aloud", "cherry aloud", "cherry read aloud"],
     desc: "Cherry's answers are spoken with the read-aloud voice, as well as shown." },
   { k: "typingEcho", s: "sr_speech", l: "Typing echo in the composer", t: "choice", d: "off", al: ["typing echo", "echo"], o: [["chars", "Characters", ["characters", "chars", "letters"]], ["words", "Words", ["words"]], ["both", "Both", ["both"]], ["off", "Off", ["off", "none"]]],
     desc: "Looscid's own echo while you write a Dream, on top of your screen reader's. Off by default, so nothing is said twice." },
@@ -4687,7 +4687,7 @@ const LC_SET = [
   { k: "brailleOutput", s: "sr_braille", l: "Braille display output", t: "bool", d: false, old: true, al: ["braille display output", "braille output", "braille display"],
     desc: "Sends short braille labels for Commandbar, Dreams and their results to a connected braille display, through your screen reader. Sighted people still see the normal text." },
   { k: "enterSend", s: "sr_braille", l: "Enter = Send", t: "bool", d: true, old: true, al: ["enter send", "enter to send", "enter sends"],
-    desc: "On: Enter sends messages and Cherry questions, from a keyboard or a braille display. Off: Enter does not send there, so a stray Enter never sends; use the Send button. Commands always run on Enter." },
+    desc: "On: Enter sends messages and Noctis questions, from a keyboard or a braille display. Off: Enter does not send there, so a stray Enter never sends; use the Send button. Commands always run on Enter." },
   { k: "closeLabels", s: "sr_braille", l: "Short labels on braille", t: "bool", d: true, old: true, al: ["short labels on braille", "braille short labels", "short braille labels", "short labels", "close labels"],
     desc: "On by default. Braille shows just \u201cClose\u201d while speech says what it closes, like \u201cClose menu\u201d. Off: braille shows the full name too." },
   { k: "brailleTime", s: "sr_braille", l: "Short timestamps on braille", t: "bool", d: true, al: ["short timestamps on braille", "braille timestamps", "braille time"],
@@ -4763,7 +4763,7 @@ const LC_SET = [
   { k: "findMastodon", s: "perm", g: "Discoverability", l: "Find me by my Mastodon or fediverse username", t: "bool", d: false, id: "activitypub", al: ["find me by mastodon", "find me by fediverse"] },
   { k: "findBluesky", s: "perm", g: "Discoverability", l: "Find me by my Bluesky handle", t: "bool", d: false, id: "atproto", al: ["find me by bluesky"] },
   { k: "findPubky", s: "perm", g: "Discoverability", l: "Find me by my Pubky public key", t: "bool", d: false, id: "pubky", al: ["find me by pubky"] },
-  { k: "cherryUse", s: "pcherry", g: "Your Dreams", l: "Let Cherry use my Dreams for suggestions", t: "bool", d: false, al: ["cherry use my dreams", "cherry suggestions from my dreams"] },
+  { k: "cherryUse", s: "pcherry", g: "Your Dreams", l: "Let Noctis use my Dreams for suggestions", t: "bool", d: false, al: ["cherry use my dreams", "cherry suggestions from my dreams"] },
   { k: "whoMessage", s: "pchats", l: "Who can message me", t: "choice", d: "following", al: ["who can message me", "who can message", "who can dm me"], o: LC_AUD_O, aud: true },
   { k: "showOnline", s: "pchats", l: "Show when I'm online", t: "bool", d: false, al: ["show when i'm online", "show online", "online status"] },
   { k: "readReceipts", s: "pchats", l: "Read receipts", t: "bool", d: false, al: ["read receipts"] },
@@ -4774,9 +4774,9 @@ const LC_SET = [
   { k: "screenshotAsk", s: "pmedia", g: "Screenshots and blur", l: "Ask people not to screenshot my media", t: "bool", d: false, al: ["screenshot request", "ask not to screenshot", "screenshots"] },
   { k: "blurOutside", s: "pmedia", g: "Screenshots and blur", l: "Blur my images for people outside the audience", t: "bool", d: false, al: ["blur images", "blur my images", "blur outside audience"] },
   { k: "stripExif", s: "pmedia", g: "Photo details", l: "Remove location and camera details from photos", t: "bool", d: true, al: ["strip exif", "exif", "photo location", "remove location from photos", "photo details", "metadata"] },
-  { k: "cherryMediaLook", s: "pcherry", g: "Your media", l: "Let Cherry look at images in Dreams", t: "bool", d: false, cherry: true, al: ["cherry look at images", "cherry images"] },
-  { k: "cherryMediaAlt", s: "pcherry", g: "Your media", l: "Let Cherry suggest alt text for my photos", t: "bool", d: false, cherry: true, al: ["cherry alt text", "cherry suggest alt text"] },
-  { k: "cherryMediaRemember", s: "pcherry", g: "Your media", l: "Let Cherry remember media I've looked at", t: "bool", d: false, cherry: true, al: ["cherry remember media", "cherry media memory"] },
+  { k: "cherryMediaLook", s: "pcherry", g: "Your media", l: "Let Noctis look at images in Dreams", t: "bool", d: false, cherry: true, al: ["cherry look at images", "cherry images"] },
+  { k: "cherryMediaAlt", s: "pcherry", g: "Your media", l: "Let Noctis suggest alt text for my photos", t: "bool", d: false, cherry: true, al: ["cherry alt text", "cherry suggest alt text"] },
+  { k: "cherryMediaRemember", s: "pcherry", g: "Your media", l: "Let Noctis remember media I've looked at", t: "bool", d: false, cherry: true, al: ["cherry remember media", "cherry media memory"] },
 ];
 Looscid.LC_SET = LC_SET;
 const LC_SET_BY = {};
@@ -7187,7 +7187,7 @@ const LC_PLACES = {
   // Nov 9 2026 (Carter, 9:36 PM): Privacy & Security's pages, each one command away.
   permissions: { label: "Permissions, in Privacy & Security", page: "settings_privacy", privSec: "perm" },
   profileprivacy: { label: "What's on my profile, in Privacy & Security", page: "settings_privacy", privSec: "pprofile" },
-  cherryprivacy: { label: "What Cherry can see, in Privacy & Security", page: "settings_privacy", privSec: "pcherry" },
+  cherryprivacy: { label: "What Noctis can see, in Privacy & Security", page: "settings_privacy", privSec: "pcherry" },
   blockedmuted: { label: "Blocked and muted, in Privacy & Security", page: "settings_privacy", privSec: "blocked" },
   tabs: { label: "Tabs settings", page: "settings_tabs" }, // Nov 9 2026: the tab bar and profile tabs, one screen
   tabbar: { label: "Tab bar settings", page: "settings_tabbar" }, // build 151 (#75)
@@ -7196,14 +7196,14 @@ const LC_PLACES = {
   alertsettings: { label: "Alerts settings", page: "settings_notifications" },
   alertsounds: { label: "Alert sounds, in Earcons", page: "settings_audio_alerts" }, // Nov 9 2026: the same switches are in Alerts too
   inboxfilters: { label: "Inbox filters order, in Alerts", page: "settings_alert_filters" }, // Nov 9 2026: its own page now
-  intelligence: { label: "Cherry settings", page: "settings_intelligence" },
-  cherrysettings: { label: "Cherry settings, Cherry", page: "settings_ai_cherry" },
+  intelligence: { label: "Noctis settings", page: "settings_intelligence" },
+  cherrysettings: { label: "Noctis settings, Noctis", page: "settings_ai_cherry" },
   keys: { label: "LooscidID, Keys and IDs", page: "settings_account", data: { tab: "keys" } },
   // Round 6.5.3: the Cherry page from Commandbar. cmd tells the page what to do; ownFocus: the page puts focus where the command points.
-  cherry: { label: "Cherry", page: "cherry" },
-  cherrynew: { label: "Cherry with a new chat", page: "cherry", data: { cmd: "new" }, ownFocus: true },
-  cherrypinned: { label: "Cherry, Your History, Pinned", page: "cherry", data: { cmd: "pinned" }, ownFocus: true },
-  cherryhistory: { label: "Cherry, Your History, All", page: "cherry", data: { cmd: "all" }, ownFocus: true },
+  cherry: { label: "Noctis", page: "cherry" },
+  cherrynew: { label: "Noctis with a new chat", page: "cherry", data: { cmd: "new" }, ownFocus: true },
+  cherrypinned: { label: "Noctis, Your History, Pinned", page: "cherry", data: { cmd: "pinned" }, ownFocus: true },
+  cherryhistory: { label: "Noctis, Your History, All", page: "cherry", data: { cmd: "all" }, ownFocus: true },
   // Round 6.5.3: every Commandbar command on one page, each a button that runs it.
   commands: { label: "Commands", page: "commands" },
   // Command audit (Dec 23 2026): every More item is reachable by command too.
@@ -7328,8 +7328,8 @@ const LC_COMMANDS = [
   ["who can reply", "everyone, people I follow, friends or nobody; also who can mention me, who can message me, who can redream, who can quote, who can tag me, who can follow me, who can see my dreams"],
   ["reset", "reset and a section, like reset audio, reset speech or reset permissions"], ["export settings", "download all settings as one file"], ["import settings", "open Settings backup to import a file"],
   ["shortcuts", "your own keyboard shortcuts"], ["read this dream", "read the Dream you're on aloud"],
-  ["open cherry", "Cherry, your on-device assistant"], ["new cherry chat", "open Cherry with a new chat, focus in the message box"],
-  ["cherry pinned chats", "Cherry, Your History, the Pinned tab"], ["cherry history", "Cherry, Your History, the All tab with every chat"],
+  ["open cherry", "Cherry, your on-device assistant"], ["new cherry chat", "open Noctis with a new chat, focus in the message box"],
+  ["cherry pinned chats", "Noctis, Your History, the Pinned tab"], ["cherry history", "Noctis, Your History, the All tab with every chat"],
   ["commands", "the Commands page: every command, each one a button that runs it"],
   ["open profile", "your profile, view your profile"], ["liked", "Liked, everything you liked"], ["open lists", "Lists, your lists"],
   ["open discover", "Discover"], ["open inbox", "Inbox, Alerts and Chats"], ["open chats", "Inbox, Chats"],
@@ -7386,7 +7386,7 @@ function lcResolvePlace(q) {
   return p ? { id: p, exact: false } : null;
 }
 /* Round 6.5.3: path style, "<scope> > <target>". "fil > Cherry pinned" (fil, filter or nothing before the >)
-   finds the target; "Cherry > Pinned" reads as "Cherry Pinned". Returns { id, prefix }, { err } or null. */
+   finds the target; "Cherry > Pinned" reads as "Noctis Pinned". Returns { id, prefix }, { err } or null. */
 function lcPathIntent(raw) {
   const t = String(raw || "");
   if (t.indexOf(">") < 0) return null;
@@ -7416,12 +7416,15 @@ function lcRun(raw, api) {
   const err = function (t) { L(t, "err"); out.earcon = "error"; return out; };
   if (!text) return err("Type a command or a question. Type help for the list.");
   const n = text === "?" ? "help" : lcNorm(text);
+  // Noctis is the new name of Cherry. Typed Noctis runs the same command as Cherry, and the Cherry words keep working.
+  if (/\bnoctis\b/i.test(text) && !/\bcherry\b/i.test(text)) { const r0 = lcRun(text.replace(/\bnoctis\b/i, "cherry"), api); if (/^(open |go to |launch |ask )?noctis$/i.test(text)) r0.say = "Launching Noctis."; return r0; }
+  if (n === "cherry") { const r0 = lcRun("open cherry", api); r0.say = "Cherry is now Noctis. Launching Noctis."; return r0; }
   const w = n.split(" ")[0], arg = n.split(" ").slice(1).join(" ");
   const a = Looscid.A11Y_NOW;
   const goTo = function (id, prefix) {
     // Round 6.5.3: the Cherry commands. Cherry off: open Intelligence, Cherry, where it is turned on, and say so.
     if (LC_PLACES[id].page === "cherry") {
-      if (!lcAiOn()) { out.go = "cherrysettings"; L((prefix || "") + "Cherry is off. Opened Cherry settings, where you can turn it on.", "ok"); out.earcon = null; return out; }
+      if (!lcAiOn()) { out.go = "cherrysettings"; L((prefix || "") + "Noctis is off. Opened Noctis settings, where you can turn it on.", "ok"); out.earcon = null; return out; }
       const cmd = LC_PLACES[id].data && LC_PLACES[id].data.cmd;
       if (cmd === "pinned" || cmd === "all") {
         const cs = Looscid.lcCherryChats ? Looscid.lcCherryChats() : [], k = cmd === "pinned" ? cs.filter(function (c) { return c.pinned; }).length : cs.length;
@@ -7445,8 +7448,8 @@ function lcRun(raw, api) {
     if (hlp.fn) { setTimeout(hlp.fn, 0); out.leave = true; L(hlp.say, "ok"); out.earcon = null; return out; }
     if (hlp.full) {
       L("Commands:", "hi"); LC_COMMANDS.forEach(function (c) { L(c[0] + ": " + c[1]); });
-      L("Anything else goes to Cherry, the Looscid assistant. Ctrl+K or Cmd+K opens Commandbar anywhere. Type commands for the Commands page, where every command is a button.", "info");
-      out.say = "Commands: " + LC_COMMANDS.map(function (c) { return c[0]; }).join(", ") + ". Anything else goes to Cherry. Type commands for the Commands page.";
+      L("Anything else goes to Noctis, the Looscid assistant. Ctrl+K or Cmd+K opens Commandbar anywhere. Type commands for the Commands page, where every command is a button.", "info");
+      out.say = "Commands: " + LC_COMMANDS.map(function (c) { return c[0]; }).join(", ") + ". Anything else goes to Noctis. Type commands for the Commands page.";
       out.earcon = "help"; return out;
     }
     hlp.lines.forEach(function (l) { L(l[0], l[1]); }); out.say = hlp.say; out.earcon = "help"; return out;
@@ -7459,8 +7462,8 @@ function lcRun(raw, api) {
   switch (n) {
     case "help":
       L("Commands:", "hi"); LC_COMMANDS.forEach(function (c) { L(c[0] + ": " + c[1]); });
-      L("Anything else goes to Cherry, the Looscid assistant. Ctrl+K or Cmd+K opens Commandbar anywhere. Type commands for the Commands page, where every command is a button.", "info");
-      out.say = "Commands: " + LC_COMMANDS.map(function (c) { return c[0]; }).join(", ") + ". Anything else goes to Cherry. Type commands for the Commands page.";
+      L("Anything else goes to Noctis, the Looscid assistant. Ctrl+K or Cmd+K opens Commandbar anywhere. Type commands for the Commands page, where every command is a button.", "info");
+      out.say = "Commands: " + LC_COMMANDS.map(function (c) { return c[0]; }).join(", ") + ". Anything else goes to Noctis. Type commands for the Commands page.";
       out.earcon = "help"; return out;
     case "terminal": return goTo("terminal");
     case "status": case "health": {
@@ -7543,11 +7546,11 @@ function lcRun(raw, api) {
   const verb = /^(open|go to|goto|go|show me|show|take me to|switch to|navigate to)\s+(.+)$/.exec(n);
   if (verb) { const p = lcClosestPlace(verb[2]); if (p) return goTo(p, "Closest match: " + LC_PLACES[p].label + ". "); }
   const r = api.cherryCtx && getAIPrefs().cmdAnswers !== false ? Looscid.cherryRespond(text, api.cherryCtx) : null;
-  if (r && r.autoFn) { try { r.autoFn(); } catch (e) {} L("Cherry: " + r.result, "info"); return out; }
-  if (r && !r.fallback) { L("Cherry: " + r.result, "info"); return out; }
+  if (r && r.autoFn) { try { r.autoFn(); } catch (e) {} L("Noctis: " + r.result, "info"); return out; }
+  if (r && !r.fallback) { L("Noctis: " + r.result, "info"); return out; }
   const p = lcClosestPlace(n);
   if (p) return goTo(p, "Closest match: " + LC_PLACES[p].label + ". ");
-  return err("No command or Cherry answer for \u201c" + text + "\u201d. Type help to hear the commands.");
+  return err("No command or Noctis answer for \u201c" + text + "\u201d. Type help to hear the commands.");
 }
 /* --- Small shared pieces ------------------------------------------------- */
 function lcTrapTab(e, box) {
@@ -7627,8 +7630,8 @@ function CommandBar({ onClose, exec, onFull }) {
             "aria-braillelabel": brl ? "cmd" : undefined }),
           lh('button', { type: "submit", className: "btn bp lc-run", "aria-braillelabel": brl ? "run" : undefined }, "Run")),
         lh('p', { id: "lc-cmd-hint", className: "lc-desc" }, lcHints()
-          ? "Type a command like open alerts, or ask Cherry anything. Type help for the list. Enter runs, Up and Down arrows recall earlier commands, Escape closes."
-          : "Try open alerts, or ask Cherry anything. Type help for the list.")),
+          ? "Type a command like open alerts, or ask Noctis anything. Type help for the list. Enter runs, Up and Down arrows recall earlier commands, Escape closes."
+          : "Try open alerts, or ask Noctis anything. Type help for the list.")),
       recent.length ? lh('div', { className: "lc-cmd-out", ref: outRef, tabIndex: 0, role: "region", "aria-labelledby": "lc-cmd-out-h" },
         lh('h3', { className: "lc-cmd-out-h", id: "lc-cmd-out-h" }, "Output" + (log.length > recent.length ? ", latest " + recent.length + " of " + log.length : "")),
         lh('div', { id: "lc-cmd-log", role: "log", "aria-live": "off", "aria-labelledby": "lc-cmd-out-h" }, lh(LcCmdLog, { entries: recent, headings: false }))) : null));
@@ -8215,7 +8218,7 @@ const LC_TIP_NAMES = {
   "export all settings": "Saves your settings to a file", "export my data": "Saves your data to a file",
   "clear local cache": "Frees space on this device", "delete local data": "Erases Looscid data on this device",
   "reset local profile": "Starts your profile over", "delete all chats": "Erases every chat on this device",
-  "clear learned habits": "Forgets what Looscid learned", "forget what cherry knows about my media": "Clears Cherry's media memory",
+  "clear learned habits": "Forgets what Looscid learned", "forget what cherry knows about my media": "Clears Noctis's media memory",
   "refresh system info": "Reads the system info again", "show version.json": "Shows the build file",
   "play a test sound": "Plays a sound to check volume", "test earcons": "Plays every earcon once", "preview boot chime": "Plays the start sound",
   "preview every pitch cue": "Plays each pitch cue", "preview a keyboard click": "Plays the key sound",
@@ -8233,13 +8236,13 @@ const LC_TIP_NAMES = {
   "show preview": "Shows how it will look", "remove preview": "Takes the link preview off", "full screen": "Fills the screen with it",
   "follow thread": "Alerts you about new replies", "manage followed threads": "Opens your Followed Threads",
   "direct message": "Starts a private chat", "send a message": "Starts a private chat", "new chat": "Starts a new chat",
-  "new chat with cherry": "Starts a new Cherry chat", "mark all as read": "Clears every unread mark", "mark all read": "Clears every unread mark",
+  "new chat with cherry": "Starts a new Noctis chat", "mark all as read": "Clears every unread mark", "mark all read": "Clears every unread mark",
   "clear all filters": "Shows everything again", "find people in discover": "Goes to Discover to find people",
   "create circle": "Makes the Circle", "share circle": "Shares a link to this Circle", "open circle": "Goes into this Circle",
   "circle settings": "Opens this Circle's settings", "circle admin settings": "Opens admin tools for this Circle",
   "save circle settings": "Saves this Circle's changes", "next: circle rules": "Goes on to the rules", "next: settings": "Goes on to settings",
   "message settings": "Opens chat settings", "accessibility settings": "Opens Accessibility settings",
-  "cherry settings: memory, tools and what cherry did": "Opens Cherry's settings", "turn on cherry in intelligence": "Opens Cherry's settings",
+  "cherry settings: memory, tools and what cherry did": "Opens Noctis's settings", "turn on cherry in intelligence": "Opens Noctis's settings",
   "credits and open source": "Opens the credits", "privacy policy": "Opens the Privacy Policy", "terms": "Opens the Terms",
   "pin as a tab": "Adds it to your tab bar", "unpin this tab": "Takes it off your tab bar", "pin to home": "Shows it on your Home",
   "unpin from home": "Takes it off your Home", "move up": "Moves it one spot up", "move down": "Moves it one spot down",
@@ -8260,11 +8263,11 @@ const LC_TIP_NAMES = {
   "chats settings": "Opens chat settings", "alerts settings": "Opens alert settings", "chat options": "Shows options for this chat",
   "alert options": "Shows options for this alert", "close menu": "Closes this menu", "dreamor options": "Shows options for this person",
   "read back my reply": "Reads your reply aloud", "read back my dream": "Reads your Dream aloud",
-  "ask cherry to write this reply": "Lets Cherry draft it", "ask cherry to write this dream": "Lets Cherry draft it",
+  "ask cherry to write this reply": "Lets Noctis draft it", "ask cherry to write this dream": "Lets Noctis draft it",
   "test the read-aloud voice": "Plays a sample of the voice", "use this pack": "Switches to these sounds", "using your pack": "Keeps these sounds on",
   "go over lesson 1 again": "Starts the course again", "continue to your server": "Opens your server", "opening your server\u2026": "Opens your server",
   "link bluesky": "Connects your Bluesky", "logging in\u2026": "Connects your Bluesky", "checking\u2026": "Checks the ID",
-  "suggest alt text": "Lets Cherry describe the photo", "open legal": "Opens the legal pages", "open contact us": "Shows ways to get in touch",
+  "suggest alt text": "Lets Noctis describe the photo", "open legal": "Opens the legal pages", "open contact us": "Shows ways to get in touch",
   "status": "Shows if Looscid is working", "clear screen": "Clears the Commandbar output", "sort: latest": "Changes how Dreams are sorted",
 };
 // Patterns: the first that matches wins. Names with a person, a Circle or a number in them land here.
@@ -8305,7 +8308,7 @@ const LC_TIP_RULES = [
   [/^open (.+)$/, function (m) { return /^(chats|dreams|settings|getting started)/.test(m[1]) ? "Shows these settings" : "Goes there now"; }],
   [/^show all\b/, "Shows the whole list"], [/^show\b/, "Shows it"], [/^hide\b/, "Hides it"],
   [/^links: /, "Shows all their links"], [/^\d+ followers?$/, "Shows who follows them"], [/^\d+ following$/, "Shows who they follow"],
-  [/^lesson \d+/, "Opens this lesson"], [/^suggest alt text/, "Lets Cherry describe the photo"], [/^recipe card: /, "Shows the build details"],
+  [/^lesson \d+/, "Opens this lesson"], [/^suggest alt text/, "Lets Noctis describe the photo"], [/^recipe card: /, "Shows the build details"],
   [/^check(ing)?\b/, "Checks it now"], [/^next\b/, "Goes to the next step"], [/^previous\b/, "Goes to the previous step"],
   [/^skip\b/, "Skips this step"], [/^continue\b/, "Goes on to the next step"], [/^start\b/, "Starts it"], [/^stop\b/, "Stops it"],
   [/^turn (on|off)\b/, "Changes this setting"], [/^find\b/, "Searches for it"], [/^report\b/, "Sends a report"],
@@ -8704,7 +8707,7 @@ Object.assign(Looscid, { lcSetNavRows, lcSetNavName, lcSetNavKey });
 // Which More-menu item each Settings screen belongs to (Back returns there, focus on that item).
 const SETTINGS_MENU_ITEM = {
   settings_account: ["settings", "LooscidID"], settings_notifications: ["settings", "Alerts"], settings_privacy: ["settings", "Privacy & Security"], settings_rem: ["settings", "LooscidID"],
-  settings_customizability: ["settings", "Customization"], settings_accessibility: ["settings", "Accessibility"], settings_intelligence: ["settings", "Cherry"], settings_about: ["about", "About Looscid"],
+  settings_customizability: ["settings", "Customization"], settings_accessibility: ["settings", "Accessibility"], settings_intelligence: ["settings", "Noctis"], settings_about: ["about", "About Looscid"],
   settings_audio: ["settings", "Earcons"], settings_apps: ["settings", "General"], settings_messages: ["settings", "Privacy & Security"], settings_general: ["settings", "General"],
   settings_a11y_sr: ["settings", "Accessibility"], settings_a11y_vision: ["settings", "Accessibility"], settings_a11y_hearing: ["settings", "Accessibility"],
   settings_a11y_motion: ["settings", "Accessibility"], settings_a11y_motor: ["settings", "Accessibility"], settings_a11y_terminal: ["settings", "Accessibility"],
@@ -8993,7 +8996,7 @@ useEffect(() => {
     if (target === "settings_cherry_algo") target = "settings_labs";
     // Round 6 fixes: More > Cherry while Cherry is off opens Intelligence; Back from there returns to the More menu on Cherry.
     if (target !== "cherry" && (target !== "settings" || openSettings)) cherryOffMenu.current = false;
-    if (target === "cherry" && !lcAiOn()) { cherryOffMenu.current = !!showMenuRef.current; target = "settings_ai_cherry"; setTimeout(function () { announce("Cherry is off. Turn it on here."); }, 400); }
+    if (target === "cherry" && !lcAiOn()) { cherryOffMenu.current = !!showMenuRef.current; target = "settings_ai_cherry"; setTimeout(function () { announce("Noctis is off. Turn it on here."); }, 400); }
     const cur = pageRef.current;
     // Round 12 (QA round 11): leaving Discover keeps what you typed there, so Back to Discover brings it back.
     if (cur === "discover" && target !== "discover") { const ds = Looscid.LC_DISCOVER_ST; Looscid.lcDiscLeft = ds ? { q: ds.q || "", tab: ds.tab, filters: (ds.filters || []).slice() } : null; }
@@ -9003,7 +9006,7 @@ useEffect(() => {
     Looscid.LC_CV_REOPEN = null;
     /* Round 7.34 (Settings links check, Oct 26 2026): Cherry's "Cherry settings" button opens Settings, Cherry, and Back
        there went to the top of Settings. Back from Intelligence now returns to Cherry, on that button (also after visiting
-       Intelligence's own pages), and Cherry's Back still goes where Cherry was opened from. If Cherry was turned off meanwhile,
+       Intelligence's own pages), and Noctis's Back still goes where Cherry was opened from. If Cherry was turned off meanwhile,
        Back goes to Settings as before. */
     let keepCherryBack = false;
     if (target === "settings" && !openSettings && cur === "settings_intelligence" && Looscid.LC_SETTINGS_BACK === "cherry") {
@@ -9125,7 +9128,7 @@ useEffect(() => {
     const b = cherryBack.current || { page: "feed", data: null, menu: false }; cherryBack.current = null;
     const to = b.page && b.page !== "cherry" ? b.page : "feed";
     setPage(to); setPdata(b.data || null);
-    if (b.menu) { setMenuInit({ open: "cherry", focus: "Open Cherry", n: Date.now() }); setShowMenu(true); }
+    if (b.menu) { setMenuInit({ open: "cherry", focus: "Open Noctis", n: Date.now() }); setShowMenu(true); }
     else focusMainHeading();
   };
   // Round 6.5.3: Back (or Close) on the Commands page.
@@ -9617,7 +9620,7 @@ useEffect(() => {
       settings_customizability: "Customization", settings_cz_order: "Settings Order", settings_general: "General", settings_updates: "Updates",
       settings_cz_theme: "Appearance", settings_cz_feeds: "Feeds", settings_cz_menu: "Menu", settings_cz_posting: "Dreaming", settings_cz_media: "Media and translation",
       settings_audio_volume: "Volume and focus sounds", settings_audio_pack: "Soundpacks", settings_audio_events: "Event earcons", settings_audio_haptics: "Music and haptics", settings_audio_alerts: "Alerts", settings_alert_filters: "Inbox filters order",
-      settings_intelligence: "Cherry", settings_ai_model: "Cherry model", settings_ai_cmd: "Commandbar Answers", settings_ai_memory: "Memory", settings_ai_tools: "Tools", settings_ai_audit: "What Cherry did",
+      settings_intelligence: "Noctis", settings_ai_model: "Noctis model", settings_ai_cmd: "Commandbar Answers", settings_ai_memory: "Memory", settings_ai_tools: "Tools", settings_ai_audit: "What Noctis did",
       settings_accessibility: "Accessibility",
       settings_a11y_sr: "Sense",
       settings_a11y_vision: "Vision",
@@ -9636,7 +9639,7 @@ useEffect(() => {
       settings_apps: "Apps",
       settings_messages: "Chats",
       settings_backup: "Your data",
-      settings_cherry: "Cherry",
+      settings_cherry: "Noctis",
       settings_about: "About",
       settings_social: "Social",
       feedback: "Send Feedback",
@@ -9647,7 +9650,7 @@ useEffect(() => {
       privacy: "Privacy",
       guidelines: "Community rules",
       child_safety: "Child Safety",
-      cherry: "Cherry - DO IT YOUR WAY",
+      cherry: "Noctis - DO IT YOUR WAY",
       commands: "Commands",
       project: pdata && pdata.name ? pdata.name : "Project",
       groups: "Circles",
