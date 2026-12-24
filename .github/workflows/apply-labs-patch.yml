@@ -152,6 +152,26 @@ jobs:
           EOF
           node /tmp/apply-commit1.mjs
 
+      - name: Apply Noctis rebrand (UI labels only, idempotent)
+        run: |
+          sums() { sha256sum app/js/core.js app/js/more.js app/js/feed.js; }
+          BEFORE=$(sums)
+          node .github/scripts/rebrand-noctis.mjs
+          AFTER=$(sums)
+          if [ "$BEFORE" = "$AFTER" ]; then
+            echo "Noctis rebrand already applied, nothing to commit"
+          else
+            node --check app/js/core.js
+            node --check app/js/more.js
+            node --check app/js/feed.js
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add app/js/core.js app/js/more.js app/js/feed.js
+            git commit -m "feat(labs): rebrand: Cherry AI -> Noctis UI labels [skip ci]"
+            git pull --rebase origin labs-commandbar
+            git push origin labs-commandbar
+          fi
+
       - name: Apply feed.js patch (feed-patch.diff)
         run: |
           if git apply --check -R feed-patch.diff 2>/dev/null; then
@@ -207,4 +227,3 @@ jobs:
             git pull --rebase origin labs-commandbar
             git push origin labs-commandbar
           fi
-
