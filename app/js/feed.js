@@ -127,7 +127,7 @@ function FeedPage({navigate, prefs, cherryCtx}) {
         , Looscid.LOOSCID_NOW_WORKING_ON ? lh('p', { id: "home-now", className: "lc-home-now" }, "Now working on: " + Looscid.LOOSCID_NOW_WORKING_ON) : null
       )
       , lh('div', { className: "lc-feed-bar" }, lh(FeedTabs, null))
-      , lh('div', { className: "lc-feed-ctl" }, lh(FeedControls, { tab: tab, cherryCtx: cherryCtx, dreams: rawDreams, pubState: pubKey && pub.key === pubKey ? pub.state : "idle" }), tab === "following" ? lh('div', { className: "lc-feed-ctl" }, lh(ShowFriendsBox, null)) : null)
+      , lh('div', { className: "lc-feed-ctl" }, lh(FeedControls, { tab: tab, cherryCtx: cherryCtx, dreams: rawDreams, pubState: pubKey && pub.key === pubKey ? pub.state : "idle" }))
       /* Nov 9 2026: while Rem's Dreams are on the way, say so instead of "No Dreams yet". */
       , visible.length===0 && wantSrv && (srv.state === "loading" || srv.state === "idle") && Looscid.LcLoadingLine ? lh('div', { className: "es" }, lh(Looscid.LcLoadingLine, { sr: "Getting Dreams from Rem", id: "rem-loading" }))
       : visible.length===0 && lh('div', { className: "es" },
@@ -241,6 +241,46 @@ function FeedMenuButton({ feed }) {
           return lh('label', { key: f.id, className: "lc-radio" + (on ? " on" : "") },
             lh('input', { type: "radio", name: "feed-menu-r", value: f.id, checked: on, onChange: function () { lcSetFeed(f.id); } }), lh('span', null, f.label));
         })))) : null);
+}
+const LC_NEARBY_KEY = "looscid_feed_nearby";
+function lcNearbyOn() { try { return localStorage.getItem(LC_NEARBY_KEY) === "1"; } catch (e) { return false; } }
+function lcSetNearbyOn(on) { try { if (on) localStorage.setItem(LC_NEARBY_KEY, "1"); else localStorage.removeItem(LC_NEARBY_KEY); } catch (e) {} window.dispatchEvent(new Event("looscid:nearby")); }
+// The same location request as Local (FromMenu): stores a 5-letter geohash with lcSetFedLocal. Refresh-only re-ask: this runs when Nearby is turned on or Refresh is pressed, never on its own.
+function lcAskNearby(done) {
+  if (!navigator.geolocation) { announce("Location is not available on this device."); if (done) done(false); return; }
+  navigator.geolocation.getCurrentPosition(function (p) {
+    Looscid.lcSetFedLocal({ on: true, g: Looscid.lcGeohash(p.coords.latitude, p.coords.longitude, 5) });
+    announce("Nearby dreams: your area is updated.");
+    if (done) done(true);
+  }, function () { announce("Couldn't get your area. Check location permission and try again."); if (done) done(false); }, { maximumAge: 600000, timeout: 15000 });
+}
+function NearbyBox() {
+  const [on, setOn] = useState(lcNearbyOn());
+  const [asking, setAsking] = useState(false);
+  useEffect(function () { const f = function () { setOn(lcNearbyOn()); }; window.addEventListener("looscid:nearby", f); window.addEventListener("looscid:fedlocal", f); return function () { window.removeEventListener("looscid:nearby", f); window.removeEventListener("looscid:fedlocal", f); }; }, []);
+  const toggle = function (e) {
+    if (!e.target.checked) { lcSetNearbyOn(false); return; }
+    setAsking(true);
+    lcAskNearby(function (ok) { setAsking(false); lcSetNearbyOn(!!ok); });
+  };
+  const refresh = function () {
+    setAsking(true);
+    lcAskNearby(function (ok) { setAsking(false); lcSetNearbyOn(!!ok); });
+  };
+  return lh('div', { className: "lc-showfr-row" },
+    lh('label', { className: "lc-showfr" },
+      lh('input', { type: "checkbox", id: "nearby-dreams", checked: on, disabled: asking, onChange: toggle }),
+      lh('span', null, "Nearby dreams")),
+    on ? lh('button', { type: "button", id: "nearby-refresh", className: "btn bgb lc-btn", disabled: asking, onClick: refresh }, asking ? "Finding your area..." : "Refresh") : null,
+    lh('span', { id: "nearby-dreams-d", className: "lc-showfr-d" }, on ? "Dreams near your area" : "Asks for your location"));
+}
+// Geohash prefix match: precision 5 first, precision 3 only when nothing matches at 5. Dreams with no location stay visible.
+function lcNearbyFilter(list) {
+  const near = Looscid.lcFedLocal ? Looscid.lcFedLocal() : null;
+  if (!near) return list;
+  const pick = function (n) { return list.filter(function (d) { return !!d.g && String(d.g).indexOf(near.g.slice(0, n)) === 0; }); };
+  let hit = pick(5); if (!hit.length) hit = pick(3);
+  return list.filter(function (d) { return !d.g || hit.indexOf(d) >= 0; });
 }
 function ShowFriendsBox() {
   const [on, setOn] = useState(lcShowFriends());
@@ -392,6 +432,7 @@ function lcFeedVisible(tab, raw, o) {
   // Nov 7 2026 (Carter): Feed modes, the choice at the top of the feed. For you = the feed as it always was (the boost
   // for replies and ReDreams). Newest = pure time, newest first, no boost. Circles only = only Dreams from Circles you
   // joined, newest first (worked out here in the app, from each Dream's Circle).
+  if (lcNearbyOn() && (tab === "following" || tab === "for you")) list = lcNearbyFilter(list);
   const mode = lcFeedOrder();
   if (mode === "new") list = lcSortDreams(list, "latest");
   else if (mode === "circles") list = lcSortDreams(list.filter(src.circles), "latest");
@@ -434,9 +475,11 @@ function FeedControls({ tab, cherryCtx, dreams, pubState }) {
       value: fed ? Looscid.lcFedSub() : Looscid.lcFeedSort(feed), items: [{ id: "latest", name: "Latest" }, { id: "popular", name: "Popular" }],
       onSelect: function (id) { if (fed) Looscid.lcSetFedSub(id, true); else Looscid.lcSetFeedSort(feed, id); } }));
   };
+  // Show friends and Nearby dreams sit in the Following and For You sort/filter row.
+  const feedBoxes = function () { return lh('div', { key: "boxes", className: "lc-feed-boxes" }, lh(ShowFriendsBox, null), lh(NearbyBox, null)); };
   // Nov 8 2026: For You offers the topic picker (it lives in Settings, Customizability, Feeds). A real link to that screen.
-  if (tab === "for you") return lh('div', { className: "lc-feed-ctl" }, lh(FyTopicsLine, null), sortPick("for you"));
-  if (tab === "following") return lh('div', { className: "lc-feed-ctl" }, sortPick("following"));
+  if (tab === "for you") return lh('div', { className: "lc-feed-ctl" }, lh(FyTopicsLine, null), sortPick("for you"), feedBoxes());
+  if (tab === "following") return lh('div', { className: "lc-feed-ctl" }, sortPick("following"), feedBoxes());
   if (tab === "local") return lh('div', { className: "lc-feed-ctl" }, lh(FromMenu, null), sortPick("local"));
   const f = LC_FEEDS.find(function (x) { return x.id === tab; });
   if (f && f.pin) return lh('div', { className: "lc-feed-ctl" },

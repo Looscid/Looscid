@@ -1,0 +1,231 @@
+name: Apply labs commandbar patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch-cleanup:
+        description: 'Branch cleanup'
+        required: false
+  push:
+    branches:
+      - labs-commandbar
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout labs-commandbar
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          ref: labs-commandbar
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Apply registry patch to core.js
+        run: |
+          cat > /tmp/apply-registry.mjs <<'EOF'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const file = 'app/js/core.js';
+          let src = readFileSync(file, 'utf8');
+          function once(oldS, newS) {
+            const n = src.split(oldS).length - 1;
+            if (n === 0) { console.log(`NOTICE: anchor not found in ${file}, skipped: ${oldS.slice(0, 60)}`); return; }
+            if (n !== 1) { console.error(`Expected 1 match, found ${n}: ${oldS.slice(0, 60)}`); process.exit(1); }
+            src = src.split(oldS).join(newS);
+          }
+          once('  commands: { label: "Commands", page: "commands" },\n',
+            '  commands: { label: "Commands", page: "commands" },\n' +
+            '  // Command audit (Dec 23 2026): every More item is reachable by command too.\n' +
+            '  lists: { label: "Lists", page: "lists" },\n' +
+            '  liked: { label: "Liked", page: "liked" },\n' +
+            '  discover: { label: "Discover", root: "discover" },\n' +
+            '  reportcenter: { label: "Report Center", page: "report_center" },\n' +
+            '  reportproblem: { label: "Report a problem", page: "helpcenter", data: { art: "report-a-problem" } },\n');
+          once('"open help": "commands" };\n',
+            '"open help": "commands",\n' +
+            '  // Command audit (Dec 23 2026): More items reachable by phrase.\n' +
+            '  "open profile": "profile", "view your profile": "profile", "my profile": "profile",\n' +
+            '  "open liked": "liked", "liked": "liked",\n' +
+            '  "open lists": "lists", "lists": "lists",\n' +
+            '  "open discover": "discover", "discover": "discover",\n' +
+            '  "open inbox": "inbox", "inbox": "inbox", "open chats": "messages", "chats": "messages",\n' +
+            '  "open help center": "helpcenter", "help center": "helpcenter",\n' +
+            '  "open report center": "reportcenter", "report center": "reportcenter",\n' +
+            '  "open report a problem": "reportproblem", "report a problem": "reportproblem",\n' +
+            '  "open legal": "legal", "legal": "legal" };\n');
+          once('  ["commands", "the Commands page: every command, each one a button that runs it"],\n',
+            '  ["commands", "the Commands page: every command, each one a button that runs it"],\n' +
+            '  ["open profile", "your profile, view your profile"], ["liked", "Liked, everything you liked"], ["open lists", "Lists, your lists"],\n' +
+            '  ["open discover", "Discover"], ["open inbox", "Inbox, Alerts and Chats"], ["open chats", "Inbox, Chats"],\n' +
+            '  ["help center", "the Help Center"], ["report a problem", "report a bug or an idea"], ["report center", "your reports and their status"],\n' +
+            '  ["create", "the Create options"], ["new dream", "the Dream composer, empty"], ["legal", "Legal"],\n');
+          writeFileSync(file, src);
+          console.log('Applied registry patch to ' + file);
+          EOF
+          if grep -q 'Command audit (Dec 23 2026)' app/js/core.js; then echo 'registry patch already applied, skipping'; else node /tmp/apply-registry.mjs; fi
+
+      - name: Apply Commandbar visibility gate (Phase 1)
+        run: |
+          cat > /tmp/apply-gate.mjs <<'EOF'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const NL = String.fromCharCode(10);
+          function patchFile(file, pairs) {
+            let src = readFileSync(file, 'utf8');
+            for (const [oldS, newS] of pairs) {
+              const n = src.split(oldS).length - 1;
+              if (n === 0) { console.log('NOTICE: anchor not found in ' + file + ', skipped: ' + oldS.slice(0, 80)); continue; }
+              if (n !== 1) { console.error('Anchor found ' + n + ' times in ' + file + ': ' + oldS.slice(0, 80)); process.exit(1); }
+              src = src.split(oldS).join(newS);
+            }
+            writeFileSync(file, src);
+            console.log('Patched ' + file + ' (' + pairs.length + ' edits)');
+          }
+          patchFile('app/js/core.js', [
+            ['Looscid.LC_OPEN_CMD = null; // set by App: opens Commandbar',
+             'Looscid.LC_OPEN_CMD = null; // set by App: opens Commandbar' + NL +
+             '// Commandbar is off until turned on in Labs. Stored on this device only.' + NL +
+             'Looscid.lcCmdOn = function () { try { return localStorage.getItem("looscid-labs-cmdbar") === "1"; } catch (e) { return false; } };'],
+            ['if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { e.preventDefault();',
+             'if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K")) { if (!Looscid.lcCmdOn()) return; e.preventDefault();'],
+            ['cmdOpen && lh(CommandBar, {',
+             'cmdOpen && Looscid.lcCmdOn() && lh(CommandBar, {'],
+            ['const openCmd = (prefill) => {' + NL + '    if (showWelcome) return;',
+             'const openCmd = (prefill) => {' + NL + '    if (showWelcome) return;' + NL + '    if (!Looscid.lcCmdOn()) return;'],
+            ['id:"more-open-cmd", className:"lc-more-profile", onClick:',
+             'id:"more-open-cmd", className:"lc-more-profile", hidden: !Looscid.lcCmdOn(), onClick:'],
+          ]);
+          patchFile('app/js/more.js', [
+            [`function LabsSettings({ navigate }) {`,
+             'function LcCmdBarLabsSwitch() {' + NL +
+             '  const [on, setOn] = React.useState(Looscid.lcCmdOn());' + NL +
+             '  return lh(A11ySwitch, { id: "lc-labs-cmdbar", label: "Commandbar visibility", desc: "Off by default. When off, the Commandbar, its button and Ctrl or Cmd plus K are all hidden.", on: on,' + NL +
+             '    onToggle: function () { const v = !on; try { localStorage.setItem("looscid-labs-cmdbar", v ? "1" : "0"); } catch (e) {} setOn(v); announce("Commandbar visibility: " + (v ? "on" : "off") + "."); } });' + NL +
+             '}' + NL + 'function LabsSettings({ navigate }) {'],
+            [`lh('h2', { className: "slbl", id: "lc-soon-h" }, "Coming soon"),`,
+             'lh(LcCmdBarLabsSwitch, null),' + NL + '      lh(\'h2\', { className: "slbl", id: "lc-soon-h" }, "Coming soon"),'],
+          ]);
+          EOF
+          if grep -q 'LcCmdBarLabsSwitch' app/js/more.js; then echo 'gate patch already applied, skipping'; else node /tmp/apply-gate.mjs; fi
+
+      - name: Apply Commit 1 (Settings Help rows, More pruning, Reports rename), idempotent
+        run: |
+          cat > /tmp/apply-commit1.mjs <<'EOF'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          function patch(file, pairs) {
+            let src = readFileSync(file, 'utf8');
+            for (const [done, oldS, newS] of pairs) {
+              if (done && src.includes(done)) { console.log('skip, already applied: ' + oldS.slice(0, 60)); continue; }
+              const n = src.split(oldS).length - 1;
+              if (n === 0) { console.log('NOTICE: anchor not found in ' + file + ', skipped: ' + oldS.slice(0, 60)); continue; }
+              if (n !== 1) { console.error('Anchor found ' + n + ' times in ' + file + ': ' + oldS.slice(0, 80)); process.exit(1); }
+              src = src.split(oldS).join(newS);
+              console.log('applied: ' + oldS.slice(0, 60));
+            }
+            writeFileSync(file, src);
+          }
+          patch('app/js/core.js', [
+            [ 'id:"help-cherry"',
+              `{ id:"helpcenter", grp:"help", icon:"Help", label:"Help Center", sub:"Guides and answers", action(){onClose();navigate("helpcenter");} },`,
+              `{ id:"helpcenter", grp:"help", icon:"Help", label:"Help Center", sub:"Guides and answers", action(){onClose();navigate("helpcenter");} },\n      { id:"help-cherry", grp:"help", icon:"Cherry", label:"Cherry", sub:"Looscid's own AI, in Customization", action(){onClose();navigate("cherry");} },\n      { id:"help-circles", grp:"help", icon:"Help", label:"Circles", sub:"The Circles you own and are in", action(){onClose();navigate("groups");} },\n      { id:"help-reports", grp:"help", icon:"Help", label:"Reports", sub:"Report a Dream, a person, a Circle or child safety, and see ur reports", action(){onClose();navigate("report_center");} },\n      { id:"help-commandbar", grp:"help", icon:"Commands", label:"Commandbar", sub:"Run commands and see their output", action(){onClose();setTimeout(function(){if(Looscid.LC_OPEN_CMD)Looscid.LC_OPEN_CMD();},60);} },` ],
+            [ null, 'label:"Report Center", sub:"Report a Dream', 'label:"Reports", sub:"Report a Dream' ],
+            [ null, 'reportcenter: { label: "Report Center", page: "report_center" },', 'reportcenter: { label: "Reports", page: "report_center" },' ],
+            [ null, 'Report it in the Report Center:', 'Report it in Reports:' ],
+            [ null, 'open Profile, More, Report Center, and pick', 'open Profile, More, Reports, and pick' ],
+          ]);
+          patch('app/js/more.js', [
+            [ null, '{ id: "cherry", name: "Cherry", a: function () { navigate("cherry"); } }, // Cherry off: opens Settings, Cherry, and says so', '' ],
+            [ null, '{ id: "circles", name: "Circles", a: function () { navigate("groups"); } },', '' ],
+            [ null, '{ id: "create", name: "Create", a: function () { navigate("more_create"); } },', '' ],
+            [ null, '{ id: "cmdbar", name: "Commandbar", a: function () { setTimeout(function () { if (Looscid.LC_OPEN_CMD) Looscid.LC_OPEN_CMD(); }, 60); } },', '' ],
+            [ null, '{ id: "help", name: "Help", a: function () { navigate("helpcenter"); } },', '' ],
+            [ null, '{ id: "reportcenter", name: "Report Center", a: function () { navigate("report_center"); } },', '' ],
+          ]);
+          console.log('Commit 1 patch step done');
+          EOF
+          node /tmp/apply-commit1.mjs
+
+      - name: Apply Noctis rebrand (UI labels only, idempotent)
+        run: |
+          sums() { sha256sum app/js/core.js app/js/more.js app/js/feed.js; }
+          BEFORE=$(sums)
+          node .github/scripts/rebrand-noctis.mjs
+          AFTER=$(sums)
+          if [ "$BEFORE" = "$AFTER" ]; then
+            echo "Noctis rebrand already applied, nothing to commit"
+          else
+            node --check app/js/core.js
+            node --check app/js/more.js
+            node --check app/js/feed.js
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add app/js/core.js app/js/more.js app/js/feed.js
+            git commit -m "feat(labs): rebrand: Cherry AI -> Noctis UI labels [skip ci]"
+            git pull --rebase origin labs-commandbar
+            git push origin labs-commandbar
+          fi
+
+      - name: Apply feed.js patch (feed-patch.diff)
+        run: |
+          if git apply --check -R feed-patch.diff 2>/dev/null; then
+            echo 'feed.js patch already applied, skipping'
+          else
+            git apply --check feed-patch.diff
+            git apply feed-patch.diff
+            echo 'Applied feed-patch.diff to app/js/feed.js'
+          fi
+
+      - name: Syntax check core.js, more.js and feed.js
+        run: |
+          node --check app/js/core.js
+          node --check app/js/more.js
+          node --check app/js/feed.js
+
+      - name: Delete requested branches
+        if: ${{ inputs.branch-cleanup != '' }}
+        env:
+          BRANCHES: ${{ inputs.branch-cleanup }}
+        run: |
+          IFS=',' read -ra LIST <<< "$BRANCHES"
+          for raw in "${LIST[@]}"; do
+            b=$(echo "$raw" | xargs)
+            case "$b" in
+              "") continue ;;
+              main|labs-commandbar|HEAD)
+                echo "Refusing to delete protected branch: $b"
+                exit 1 ;;
+            esac
+            echo "Deleting branch: $b"
+            git push origin --delete "$b"
+          done
+
+      - name: Sync release (SRI hashes)
+        run: |
+          if [ ! -f app/index.html ] || [ ! -f app/sw.js ] || [ ! -f .github/scripts/sync-release.mjs ]; then
+            echo "::warning::app/index.html, app/sw.js or .github/scripts/sync-release.mjs is missing; skipping SRI sync."
+            exit 0
+          fi
+          node .github/scripts/sync-release.mjs
+
+      - name: Commit and push to labs-commandbar
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git status
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "feat(labs): Settings Help rows, More pruning, Reports rename; sync SRI [skip ci]"
+            git pull --rebase origin labs-commandbar
+            git push origin labs-commandbar
+          fi
+
+
