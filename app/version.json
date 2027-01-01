@@ -1,14 +1,14 @@
 {
   "app": "Looscid",
   "branch": "main",
-  "version": "2027.1.0",
-  "build": 201,
+  "version": "2026.139.59",
+  "build": 200,
   "features": 1,
   "fixes": 0,
   "builds_without_fixes": 1,
-  "released": "2027-01-01T06:42:00.000Z",
-  "title": "Round 7.55",
-  "codename": "Fresh Start",
+  "released": "2026-12-23T08:28:56.503Z",
+  "title": "Round 7.54",
+  "codename": "First Light",
   "notes": "First build of 2027. Systems restored after the Build 200 feed outage.",
-  "label": "Fresh Start: Looscid 2027.1.0 (201)"
+  "label": "First Light: Looscid 2026.139.59 (200)"
 }
