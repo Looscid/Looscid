@@ -1,0 +1,69 @@
+name: Build pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - app/version.json
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Add changelog entry for the version in app/version.json
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const vj = JSON.parse(fs.readFileSync('app/version.json', 'utf8'));
+          const heading = '## ' + vj.codename + ': Looscid ' + vj.version.replace(/\.0$/, '') + ' (' + vj.build + ')';
+          const p = 'CHANGELOG.md';
+          let s = fs.readFileSync(p, 'utf8');
+          if (s.includes(heading)) { console.log('Changelog entry already present: ' + heading); process.exit(0); }
+          const date = new Date().toLocaleDateString('en-US', { timeZone: 'America/Detroit', year: 'numeric', month: 'long', day: 'numeric' });
+          const entry = [
+            heading,
+            '',
+            'Added ' + date + ' (Eastern Time). Released in ' + vj.codename + ': Looscid ' + vj.version.replace(/\.0$/, '') + ' (' + vj.build + ').',
+            '',
+            '- The Status page says the Build 200 feed outage is resolved, and its apology is on the page.',
+            '- The copyright now reads 2025 to 2027.',
+            '- Version numbers are YEAR.FEATURES.FIXES (BUILD). This is the first build of 2027.',
+            '',
+            ''
+          ].join('\n');
+          const i = s.indexOf('\n## ');
+          if (i < 0) throw new Error('No existing changelog section found to insert before');
+          s = s.slice(0, i + 1) + entry + s.slice(i + 1);
+          fs.writeFileSync(p, s);
+          console.log('Added changelog entry: ' + heading);
+          EOF
+
+      - name: Regenerate static pages
+        run: node .github/scripts/build-help.mjs
+
+      - name: Check generated pages are up to date
+        run: node .github/scripts/build-help.mjs --check
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "build: regenerate static pages and changelog for 2027.1.0 [skip ci]"
+          git push origin HEAD:main
