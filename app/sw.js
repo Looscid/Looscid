@@ -1,6 +1,6 @@
 // Looscid main-app shell cache. Bump this version with app releases.
 // Only CacheStorage is touched here. localStorage, IndexedDB and cookies (profile, keys, Rem, settings) are never read or changed by this worker.
-const CACHE_NAME = 'looscid-main-shell-b201';
+const CACHE_NAME = 'looscid-main-shell-b200';
 const APP_SCOPE = new URL(self.registration.scope);
 const SHELL_URLS = [
     new URL('./', APP_SCOPE).href,
