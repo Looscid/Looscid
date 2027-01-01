@@ -1,16 +1,22 @@
 name: Release sync
 
-# When core.js, more.js or pwa-register.js changes on main, this recomputes their SRI hashes in app/index.html,
-# sets app/version.json from the build constants in core.js, and sets the service worker cache name in app/sw.js.
-# It commits only when something changed. The commit uses [skip ci] so it does not start another run.
+# When an app script or stylesheet in index.html changes on main, this recomputes every local SRI hash in app/index.html,
+# sets the build ?v= tags, the CSP inline-script hash, app/version.json from the build constants in core.js, and the service
+# worker cache name in app/sw.js. It commits only when something changed. The commit uses [skip ci] so it does not start another run.
+# Run it by hand from the Actions tab (workflow_dispatch) to re-check everything at any time.
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "app/js/core.js"
-      - "app/js/more.js"
-      - "app/js/pwa-register.js"
+      - "app/js/**"
+      - "app/css/**"
+      - "app/index.html"
+      - "app/version.json"
+      - "app/sw.js"
+      - ".github/scripts/sync-release.mjs"
+      - ".github/workflows/release-sync.yml"
 
 permissions:
   contents: write
