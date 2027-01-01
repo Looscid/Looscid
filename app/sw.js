@@ -1,5 +1,6 @@
 // Looscid main-app shell cache. Bump this version with app releases.
-const CACHE_NAME = 'looscid-main-shell-b200';
+// Only CacheStorage is touched here. localStorage, IndexedDB and cookies (profile, keys, Rem, settings) are never read or changed by this worker.
+const CACHE_NAME = 'looscid-main-shell-b201';
 const APP_SCOPE = new URL(self.registration.scope);
 const SHELL_URLS = [
     new URL('./', APP_SCOPE).href,
@@ -7,14 +8,17 @@ const SHELL_URLS = [
   ];
 
 self.addEventListener('install', (event) => {
+    // Take over right away instead of waiting for a tab to close or a button press.
+    self.skipWaiting();
     event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_URLS)));
   });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
           const keys = await caches.keys();
+          // Delete every cache that is not this version (any old shell cache, whatever its name).
           await Promise.all(keys
-                                  .filter((key) => key.startsWith('looscid-main-shell-') && key !== CACHE_NAME)
+                                  .filter((key) => key !== CACHE_NAME)
                                   .map((key) => caches.delete(key)));
           await self.clients.claim();
         })());
