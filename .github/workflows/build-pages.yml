@@ -27,7 +27,8 @@ jobs:
           node <<'EOF'
           const fs = require('fs');
           const vj = JSON.parse(fs.readFileSync('app/version.json', 'utf8'));
-          const heading = '## ' + vj.codename + ': Looscid ' + vj.version.replace(/\.0$/, '') + ' (' + vj.build + ')';
+          const label = vj.codename + ': Looscid ' + vj.version + ' (' + vj.build + ')';
+          const heading = '## ' + label;
           const p = 'CHANGELOG.md';
           let s = fs.readFileSync(p, 'utf8');
           if (s.includes(heading)) { console.log('Changelog entry already present: ' + heading); process.exit(0); }
@@ -35,7 +36,7 @@ jobs:
           const entry = [
             heading,
             '',
-            'Added ' + date + ' (Eastern Time). Released in ' + vj.codename + ': Looscid ' + vj.version.replace(/\.0$/, '') + ' (' + vj.build + ').',
+            'Added ' + date + ' (Eastern Time). Released in ' + label + '.',
             '',
             '- The Status page says the Build 200 feed outage is resolved, and its apology is on the page.',
             '- The copyright now reads 2025 to 2027.',
