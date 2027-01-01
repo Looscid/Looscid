@@ -148,15 +148,18 @@ function page({ slug, title, desc, body, depth, crumbs, connect }) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https:; connect-src 'self'${connect ? " " + connect : ""}; object-src 'none'; base-uri 'self'; form-action 'self'"/>
 <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-<link rel="stylesheet" href="${up}help.css?v=hc7">
+<link rel="stylesheet" href="${up}help.css?v=hc8">
 <link rel="stylesheet" href="${up}../assets/site-footer.css?v=7.53-ux1">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div id="looscid-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <header class="top"><a class="brand" href="${up || "./"}"><img src="${up}../assets/icons/icon-512.png?v=nl1" alt="" width="32" height="32"><span>Looscid Help Center</span></a>${gotoMenu(up)}</header>
 <main class="wrap" id="main">
 ${nav}
+<article class="page">
 ${body}
+</article>
 </main>
 ${SITE_FOOTER}
 <script src="${up}help.js?v=hc7"></script>
@@ -191,7 +194,7 @@ const course = H.courses[0];
 {
   const nArt = H.articles.length;
   let b = '<div class="hero">\n<h1>Looscid Help Center</h1>\n';
-  b += '<form class="search" role="search" action="./" method="get" id="help-search">\n<label for="help-q" class="search-l">How can we help?</label>\n';
+  b += '<form class="search" role="search" action="./" method="get" id="help-search">\n<label for="help-q" class="search-l">How can I help?</label>\n';
   b += '<div class="search-box">' + icon("search") + '<input id="help-q" name="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Search articles"><button type="submit" class="search-go" title="Finds articles that match">Search</button></div>\n';
   b += '<p id="help-q-hint" class="hint">Searches all ' + nArt + ' articles, right on this device.</p>\n</form>\n</div>\n';
   b += '<section id="results" class="results" aria-labelledby="h-results" hidden><h2 id="h-results" tabindex="-1">Search results</h2><p id="results-n" role="status"></p><ol class="list" id="results-list"></ol></section>\n';
@@ -202,7 +205,7 @@ const course = H.courses[0];
   b += '<section aria-labelledby="h-topics"><h3 id="h-topics">Browse by topic</h3>\n<ul class="topics" role="list">\n';
   for (const c of H.collections) {
     const arts = H.articles.filter(a => a.c === c.id);
-    b += '<li class="topic">' + icon(c.id) + '<h4><a class="stretch" href="' + c.id + '/">' + esc(c.t) + '</a></h4><p>' + esc(c.s) + '</p><p class="count">' + arts.length + ' articles</p><ul class="topic-arts">' + arts.map(a => "<li>" + artLink(a, "") + "</li>").join("") + "</ul></li>\n";
+    b += '<li class="topic"><h4><a class="stretch" href="' + c.id + '/">' + esc(c.t) + '</a></h4><p>' + esc(c.s) + '</p><p class="count">' + arts.length + ' articles</p><ul class="topic-arts">' + arts.map(a => "<li>" + artLink(a, "") + "</li>").join("") + "</ul></li>\n";
   }
   b += '</ul>\n</section>\n';
   b += '<section aria-labelledby="h-popular"><h3 id="h-popular">Popular articles</h3>\n<ol class="popular">' + POPULAR.filter(id => byId[id] || (problems.push("popular " + id + " missing"), false)).map(id => '<li><a href="' + id + '/">' + esc(byId[id].t) + '</a><p>' + esc(byId[id].s.replace(/\{\{[^}]*\}\}|\[\[[^\]]*\]\]/g, "")) + "</p></li>").join("") + "</ol>\n</section>\n";
